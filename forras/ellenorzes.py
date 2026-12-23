@@ -23,6 +23,7 @@ ismert = {j[0] for m in adat['meresek'] for cs in m['csapatok'].values() for j i
 for s in kep['leolvasasok']:
     date.fromisoformat(s['datum'])
     assert s['nev'] in ismert, f'Ismeretlen játékos: {s["nev"]}'
+    assert s.get('idoszak', 'Minden idők') in ('Minden idők', '12 hónappal ezelőtt'), f'{s["nev"]}: ismeretlen időszak'
     sorok = [x for cs in s['kepessegek'].values() for x in cs]
     assert len({x[0] for x in sorok}) == len(sorok), f'{s["nev"]}: ismétlődő képesség'
     for n, ertek, valtozas in sorok:   # a játék 0-ról induló értéket is mutathat (pl. 2, +2)

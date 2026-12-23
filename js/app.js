@@ -139,7 +139,9 @@
   }
 
   // ---------- képességek ----------
-  // A sáv a mostani érték (1–20), a vonás a korábbi; a változást a játék „Minden idők” adata adja.
+  // A sáv a mostani érték (1–20), a vonás a korábbi; a változást a játék adja, alapból „Minden idők”,
+  // az újabb játékosoknál az adatfájl idoszak mezője szerint (pl. „12 hónappal ezelőtt”).
+  const span = (s) => s.idoszak || 'Minden idők';
   function skillCards(name) {
     const s = skills.get(name); if (!s) return '';
     const all = Object.values(s.kepessegek).flat();
@@ -147,7 +149,7 @@
     const groups = Object.entries(s.kepessegek).map(([g, l]) => '<div class="card skills' + (l.some((x) => x[2]) ? '' : ' same') + '"><div class="shead"><h3>' + esc(g) + '</h3><span>átlag ' + dec(l.reduce((a, x) => a + x[1], 0) / l.length) + '</span></div><ul>'
       + l.map(([n, v, d]) => '<li' + (d ? '' : ' class="same"') + '><span>' + esc(n) + '</span><span class="bar" aria-hidden="true"><b style="width:' + v * 5 + '%"></b>' + (d ? '<i style="left:' + (v - d) * 5 + '%"></i>' : '') + '</span><span class="sv">' + v + '</span><span class="sd">' + (d ? change(d) : '') + '</span></li>').join('') + '</ul></div>').join('');
     return '<section id="skills" aria-label="Képességek"><div class="shead top"><h3>Képességek</h3><span>' + (up ? '<span class="d up">▲ ' + up + '</span> ' : '') + (down ? '<span class="d down">▼ ' + down + '</span> ' : '') + (up + down ? all.length + '-ból változott' : 'nincs változás') + '</span></div>'
-      + '<p class="hint">Leolvasva: ' + day(s.datum) + ' A változás a játék „Minden idők” adata, nem a fenti időszaké.</p>'
+      + '<p class="hint">Leolvasva: ' + day(s.datum) + ' A változás a játék „' + esc(span(s)) + '” adata, nem a fenti időszaké.</p>'
       + (up + down ? '<div class="seg" role="group" aria-label="Képességek szűrése" style="--n:2"><span class="seg-thumb"></span><button type="button" data-skill="all" aria-pressed="true">Mind</button><button type="button" data-skill="changed" aria-pressed="false">Csak a változók</button></div>' : '')
       + '<p class="skey"><span class="bar"><b style="width:100%"></b></span> most (1–20)' + (up + down ? ' <i></i> korábbi érték' : '') + '</p>' + groups + '</section>';
   }
@@ -161,7 +163,7 @@
     const since = (time(r.date) - time(b) > 330 * DAY ? b.slice(0, 4) + '. ' : '') + MONTHS[b.slice(5, 7) - 1] + ' óta';
     const parts = ['<b>CA ' + r.ca + '</b>' + (r.isNew ? '' : ' (' + signed(r.delta) + ' ' + since + ')'), r.pa > r.ca ? 'PA-ig még <b>' + (r.pa - r.ca) + '</b>' : 'elérte a PA-t'];
     const s = skills.get(r.name);
-    if (s) parts.push('képességek összesen <b>' + signed(Object.values(s.kepessegek).flat().reduce((a, x) => a + x[2], 0)) + '</b> (Minden idők)');
+    if (s) parts.push('képességek összesen <b>' + signed(Object.values(s.kepessegek).flat().reduce((a, x) => a + x[2], 0)) + '</b> (' + esc(span(s)) + ')');
     return '<p class="summary">' + parts.map((p) => '<span>' + p + '</span>').join(' · ') + '</p>';
   }
 
