@@ -1,6 +1,67 @@
 {
   "meresek": [
     {
+      "datum": "2029-12-25",
+      "csapatok": {
+        "debrecen": [
+          ["Balázs Tóth", 129, 135, 32, "GK"],
+          ["Manuel Ugarte", 136, 152, 28, "DM, MC"],
+          ["Dániel Veszelinov", 113, 120, 28, "GK"],
+          ["Mihály Kata", 119, 135, 27, "DM, MC"],
+          ["Wagner Pina", 124, 136, 27, "D/WBR"],
+          ["Sean Roughan", 128, 137, 26, "DLC"],
+          ["Miljan Krpić", 128, 128, 26, "DC"],
+          ["Mason Burstow", 119, 135, 26, "AML, ST"],
+          ["Jacopo Fazzini", 137, 147, 26, "M/AMC"],
+          ["Myron van Brederode", 134, 134, 26, "AMRL"],
+          ["Csanád Vilmos Dénes", 117, 127, 25, "AMRLC, ST"],
+          ["Zalán Vancsa", 111, 128, 25, "AML"],
+          ["Emin Kujović", 110, 122, 25, "DM, MC"],
+          ["Hossam Essadak", 116, 135, 24, "M/AMC"],
+          ["Patrik Kovács", 116, 123, 24, "D/WBL"],
+          ["Amario Cozier-Duberry", 130, 150, 24, "AMR"],
+          ["Noah Fenyő", 114, 124, 23, "DM, MC"],
+          ["Martin Kern", 113, 119, 23, "DM, MC"],
+          ["Vencel Németh", 116, 123, 22, "DM, MC"],
+          ["Bence Szakos", 108, 137, 22, "DRC"],
+          ["Bendegúz Kovács", 125, 132, 22, "ST"],
+          ["Kristóf Lakatos", 105, 118, 21, "DC"],
+          ["Tamás Vincze", 98, 106, 20, "DR"],
+          ["Dani Babos", 116, 140, 20, "DC"],
+          ["Kristóf Bihari", 98, 146, 17, "AMR"]
+        ],
+        "debrecen2": [
+          ["Levente Babós", 93, 120, 25, "DRC"],
+          ["Bálint Tuska", 87, 95, 21, "GK"],
+          ["Milán Sánta", 96, 114, 21, "DR"],
+          ["Leon Myrtaj", 91, 126, 21, "AMLC"],
+          ["Dénes Szakál", 106, 110, 20, "DC, DM"],
+          ["Dávid Hermann", 89, 115, 19, "DC"],
+          ["Botond Tóth", 94, 133, 18, "AML"]
+        ],
+        "u19": [
+          ["Balázs Papp", 76, 90, 18, "MC"],
+          ["Attila Berki", 47, 52, 18, "DM"],
+          ["János Lázár", 34, 35, 18, "M/AMC"],
+          ["Artúr Fehérvári", 53, 70, 18, "DC"],
+          ["Tamás Barabás", 48, 54, 18, "M/AML"],
+          ["Regő Szívós", 55, 78, 18, "M/AMR"],
+          ["Endre Farkas", 51, 72, 18, "AMC, ST"],
+          ["Dávid Sántha", 72, 123, 17, "MC"],
+          ["Péter Szanyi", 77, 115, 17, "ST"],
+          ["Alen Gyurovics", 59, 61, 17, "DC"],
+          ["Dárius Bednar", 61, 70, 17, "AML"],
+          ["Péter Farkas", 93, 128, 17, "ST"],
+          ["László Szabó", 83, 132, 17, "DM"],
+          ["Gábor Tóth", 81, 116, 16, "DC"],
+          ["Maxim Reznek", 65, 118, 16, "DR"],
+          ["Alexandru Tronaru", 56, 102, 16, "ST"],
+          ["Dániel Simon", 43, 100, 16, "DL"],
+          ["Zoltán Csősz", 55, 57, 16, "AML"]
+        ]
+      }
+    },
+    {
       "datum": "2030-03-14",
       "csapatok": {
         "debrecen": [
