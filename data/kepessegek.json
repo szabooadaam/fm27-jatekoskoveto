@@ -303,6 +303,956 @@
           ["Ugrásmagasság", 13, 0]
         ]
       }
+    },
+    {
+      "nev": "Dávid Hermann",
+      "datum": "2030-03-14",
+      "kepessegek": {
+        "Technikai": [
+          ["Beadás", 8, 1],
+          ["Befejezés", 3, 0],
+          ["Cselezés", 4, 0],
+          ["Emberfogás", 13, 0],
+          ["Fejelés", 11, 1],
+          ["Labdakezelés", 8, 0],
+          ["Passz", 6, 1],
+          ["Szerelés", 13, 0],
+          ["Távoli lövések", 8, 2],
+          ["Technika", 4, 0]
+        ],
+        "Pontrúgások": [
+          ["Büntetőrúgás", 4, 0],
+          ["Hosszú bedobás", 5, 2],
+          ["Szabadrúgások", 1, 0],
+          ["Szögletek", 1, -1]
+        ],
+        "Mentális": [
+          ["Aggresszió", 15, 0],
+          ["Bátorság", 15, 0],
+          ["Csapatmunka", 6, 1],
+          ["Döntések", 14, 1],
+          ["Eltökéltség", 12, 0],
+          ["Helyezkedés", 13, 0],
+          ["Higgadtság", 8, 2],
+          ["Koncentráció", 11, 3],
+          ["Labda nélküli helyezkedés", 6, 1],
+          ["Megérzés", 9, 1],
+          ["Meglátás", 5, 2],
+          ["Munkabírás", 7, 1],
+          ["Ösztön", 7, 2],
+          ["Vezetői készség", 3, 2]
+        ],
+        "Fizikai": [
+          ["Állóképesség", 7, 5],
+          ["Egyensúly", 10, 4],
+          ["Erő", 11, 5],
+          ["Gyorsaság", 13, 3],
+          ["Gyorsulás", 10, 4],
+          ["Mozgékonyság", 10, 2],
+          ["Természetes erőnlét", 12, 4],
+          ["Ugrásmagasság", 13, 2]
+        ]
+      }
+    },
+    {
+      "nev": "Dani Babos",
+      "datum": "2030-03-14",
+      "kepessegek": {
+        "Technikai": [
+          ["Beadás", 2, 1],
+          ["Befejezés", 4, 0],
+          ["Cselezés", 5, 0],
+          ["Emberfogás", 14, 2],
+          ["Fejelés", 13, 0],
+          ["Labdakezelés", 8, 1],
+          ["Passz", 9, 1],
+          ["Szerelés", 12, 2],
+          ["Távoli lövések", 1, 0],
+          ["Technika", 8, 1]
+        ],
+        "Pontrúgások": [
+          ["Büntetőrúgás", 1, 0],
+          ["Hosszú bedobás", 5, 0],
+          ["Szabadrúgások", 4, 0],
+          ["Szögletek", 5, 0]
+        ],
+        "Mentális": [
+          ["Aggresszió", 13, 0],
+          ["Bátorság", 10, 0],
+          ["Csapatmunka", 6, 0],
+          ["Döntések", 14, 2],
+          ["Eltökéltség", 14, 0],
+          ["Helyezkedés", 14, 1],
+          ["Higgadtság", 9, 1],
+          ["Koncentráció", 13, 1],
+          ["Labda nélküli helyezkedés", 5, 2],
+          ["Megérzés", 13, 2],
+          ["Meglátás", 4, 3],
+          ["Munkabírás", 12, 1],
+          ["Ösztön", 8, 1],
+          ["Vezetői készség", 6, 2]
+        ],
+        "Fizikai": [
+          ["Állóképesség", 13, 2],
+          ["Egyensúly", 9, 3],
+          ["Erő", 13, 3],
+          ["Gyorsaság", 14, 2],
+          ["Gyorsulás", 12, 2],
+          ["Mozgékonyság", 13, 1],
+          ["Természetes erőnlét", 12, 2],
+          ["Ugrásmagasság", 16, 1]
+        ]
+      }
+    },
+    {
+      "nev": "Miljan Krpić",
+      "datum": "2030-03-14",
+      "kepessegek": {
+        "Technikai": [
+          ["Beadás", 8, 0],
+          ["Befejezés", 7, 0],
+          ["Cselezés", 8, 0],
+          ["Emberfogás", 14, 0],
+          ["Fejelés", 12, 0],
+          ["Labdakezelés", 8, 1],
+          ["Passz", 15, 1],
+          ["Szerelés", 14, 0],
+          ["Távoli lövések", 12, 0],
+          ["Technika", 11, 0]
+        ],
+        "Pontrúgások": [
+          ["Büntetőrúgás", 8, 0],
+          ["Hosszú bedobás", 8, 0],
+          ["Szabadrúgások", 9, 0],
+          ["Szögletek", 5, 0]
+        ],
+        "Mentális": [
+          ["Aggresszió", 14, 0],
+          ["Bátorság", 13, 0],
+          ["Csapatmunka", 11, 0],
+          ["Döntések", 12, 2],
+          ["Eltökéltség", 13, 0],
+          ["Helyezkedés", 14, 1],
+          ["Higgadtság", 15, 1],
+          ["Koncentráció", 16, 1],
+          ["Labda nélküli helyezkedés", 11, 0],
+          ["Megérzés", 13, 1],
+          ["Meglátás", 10, 0],
+          ["Munkabírás", 13, 0],
+          ["Ösztön", 8, 0],
+          ["Vezetői készség", 14, 0]
+        ],
+        "Fizikai": [
+          ["Állóképesség", 15, 0],
+          ["Egyensúly", 12, 0],
+          ["Erő", 13, 0],
+          ["Gyorsaság", 13, 0],
+          ["Gyorsulás", 10, 0],
+          ["Mozgékonyság", 12, 0],
+          ["Természetes erőnlét", 14, 0],
+          ["Ugrásmagasság", 15, 0]
+        ]
+      }
+    },
+    {
+      "nev": "Sean Roughan",
+      "datum": "2030-03-14",
+      "kepessegek": {
+        "Technikai": [
+          ["Beadás", 14, 0],
+          ["Befejezés", 7, 0],
+          ["Cselezés", 10, 0],
+          ["Emberfogás", 15, 1],
+          ["Fejelés", 12, 0],
+          ["Labdakezelés", 12, 0],
+          ["Passz", 13, 0],
+          ["Szerelés", 13, 0],
+          ["Távoli lövések", 6, 0],
+          ["Technika", 13, 0]
+        ],
+        "Pontrúgások": [
+          ["Büntetőrúgás", 7, 0],
+          ["Hosszú bedobás", 14, 0],
+          ["Szabadrúgások", 12, 0],
+          ["Szögletek", 12, 0]
+        ],
+        "Mentális": [
+          ["Aggresszió", 14, 0],
+          ["Bátorság", 12, 0],
+          ["Csapatmunka", 12, 0],
+          ["Döntések", 13, 1],
+          ["Eltökéltség", 15, 0],
+          ["Helyezkedés", 14, 1],
+          ["Higgadtság", 13, 1],
+          ["Koncentráció", 13, 1],
+          ["Labda nélküli helyezkedés", 12, 0],
+          ["Megérzés", 13, 0],
+          ["Meglátás", 13, 0],
+          ["Munkabírás", 13, 0],
+          ["Ösztön", 6, 0],
+          ["Vezetői készség", 12, 1]
+        ],
+        "Fizikai": [
+          ["Állóképesség", 15, 0],
+          ["Egyensúly", 13, 0],
+          ["Erő", 12, 0],
+          ["Gyorsaság", 14, 1],
+          ["Gyorsulás", 13, 0],
+          ["Mozgékonyság", 14, 1],
+          ["Természetes erőnlét", 18, 0],
+          ["Ugrásmagasság", 11, 0]
+        ]
+      }
+    },
+    {
+      "nev": "Patrik Kovács",
+      "datum": "2030-03-14",
+      "kepessegek": {
+        "Technikai": [
+          ["Beadás", 13, 0],
+          ["Befejezés", 9, 0],
+          ["Cselezés", 11, 0],
+          ["Emberfogás", 12, 0],
+          ["Fejelés", 10, 0],
+          ["Labdakezelés", 10, 0],
+          ["Passz", 12, 0],
+          ["Szerelés", 12, 0],
+          ["Távoli lövések", 11, 0],
+          ["Technika", 12, 0]
+        ],
+        "Pontrúgások": [
+          ["Büntetőrúgás", 9, 0],
+          ["Hosszú bedobás", 11, 0],
+          ["Szabadrúgások", 10, 0],
+          ["Szögletek", 9, 0]
+        ],
+        "Mentális": [
+          ["Aggresszió", 9, 0],
+          ["Bátorság", 11, 0],
+          ["Csapatmunka", 12, 0],
+          ["Döntések", 13, 0],
+          ["Eltökéltség", 13, 0],
+          ["Helyezkedés", 13, 0],
+          ["Higgadtság", 12, 0],
+          ["Koncentráció", 12, 0],
+          ["Labda nélküli helyezkedés", 13, 0],
+          ["Megérzés", 12, 0],
+          ["Meglátás", 11, 0],
+          ["Munkabírás", 12, 0],
+          ["Ösztön", 10, 0],
+          ["Vezetői készség", 12, 0]
+        ],
+        "Fizikai": [
+          ["Állóképesség", 13, 0],
+          ["Egyensúly", 12, 0],
+          ["Erő", 11, 0],
+          ["Gyorsaság", 12, 0],
+          ["Gyorsulás", 13, 0],
+          ["Mozgékonyság", 12, 0],
+          ["Természetes erőnlét", 13, 0],
+          ["Ugrásmagasság", 12, 0]
+        ]
+      }
+    },
+    {
+      "nev": "Noah Fenyő",
+      "datum": "2030-03-14",
+      "kepessegek": {
+        "Technikai": [
+          ["Beadás", 10, 0],
+          ["Befejezés", 7, 0],
+          ["Cselezés", 10, 0],
+          ["Emberfogás", 12, 0],
+          ["Fejelés", 11, 0],
+          ["Labdakezelés", 12, 0],
+          ["Passz", 12, 0],
+          ["Szerelés", 12, 1],
+          ["Távoli lövések", 10, 1],
+          ["Technika", 12, 0]
+        ],
+        "Pontrúgások": [
+          ["Büntetőrúgás", 11, 1],
+          ["Hosszú bedobás", 6, 0],
+          ["Szabadrúgások", 11, 0],
+          ["Szögletek", 12, 0]
+        ],
+        "Mentális": [
+          ["Aggresszió", 15, 0],
+          ["Bátorság", 13, 0],
+          ["Csapatmunka", 13, 0],
+          ["Döntések", 11, 0],
+          ["Eltökéltség", 14, -1],
+          ["Helyezkedés", 13, 1],
+          ["Higgadtság", 12, 0],
+          ["Koncentráció", 13, 0],
+          ["Labda nélküli helyezkedés", 10, 1],
+          ["Megérzés", 13, 1],
+          ["Meglátás", 12, 1],
+          ["Munkabírás", 13, 0],
+          ["Ösztön", 11, 1],
+          ["Vezetői készség", 14, 1]
+        ],
+        "Fizikai": [
+          ["Állóképesség", 15, 0],
+          ["Egyensúly", 12, 0],
+          ["Erő", 13, 1],
+          ["Gyorsaság", 12, 0],
+          ["Gyorsulás", 11, 0],
+          ["Mozgékonyság", 11, 0],
+          ["Természetes erőnlét", 13, 0],
+          ["Ugrásmagasság", 13, 1]
+        ]
+      }
+    },
+    {
+      "nev": "László Szabó",
+      "datum": "2030-03-14",
+      "kepessegek": {
+        "Technikai": [
+          ["Beadás", 5, 1],
+          ["Befejezés", 3, 0],
+          ["Cselezés", 4, 0],
+          ["Emberfogás", 11, 1],
+          ["Fejelés", 5, 0],
+          ["Labdakezelés", 9, 0],
+          ["Passz", 9, 1],
+          ["Szerelés", 15, 0],
+          ["Távoli lövések", 6, 0],
+          ["Technika", 13, 0]
+        ],
+        "Pontrúgások": [
+          ["Büntetőrúgás", 10, 0],
+          ["Hosszú bedobás", 2, 0],
+          ["Szabadrúgások", 7, 0],
+          ["Szögletek", 6, 0]
+        ],
+        "Mentális": [
+          ["Aggresszió", 15, 0],
+          ["Bátorság", 11, 0],
+          ["Csapatmunka", 6, 0],
+          ["Döntések", 13, 2],
+          ["Eltökéltség", 10, 1],
+          ["Helyezkedés", 14, 1],
+          ["Higgadtság", 6, 1],
+          ["Koncentráció", 14, 0],
+          ["Labda nélküli helyezkedés", 4, 0],
+          ["Megérzés", 10, 1],
+          ["Meglátás", 11, 1],
+          ["Munkabírás", 11, 0],
+          ["Ösztön", 2, 0],
+          ["Vezetői készség", 2, 0]
+        ],
+        "Fizikai": [
+          ["Állóképesség", 12, 1],
+          ["Egyensúly", 7, 2],
+          ["Erő", 9, 2],
+          ["Gyorsaság", 10, 1],
+          ["Gyorsulás", 11, 1],
+          ["Mozgékonyság", 9, 1],
+          ["Természetes erőnlét", 13, 0],
+          ["Ugrásmagasság", 6, 1]
+        ]
+      }
+    },
+    {
+      "nev": "Mihály Kata",
+      "datum": "2030-03-14",
+      "kepessegek": {
+        "Technikai": [
+          ["Beadás", 6, 0],
+          ["Befejezés", 7, 0],
+          ["Cselezés", 11, 0],
+          ["Emberfogás", 12, 0],
+          ["Fejelés", 9, 0],
+          ["Labdakezelés", 12, 0],
+          ["Passz", 13, 0],
+          ["Szerelés", 13, 0],
+          ["Távoli lövések", 12, 0],
+          ["Technika", 13, 0]
+        ],
+        "Pontrúgások": [
+          ["Büntetőrúgás", 8, 1],
+          ["Hosszú bedobás", 8, 0],
+          ["Szabadrúgások", 6, 0],
+          ["Szögletek", 5, 0]
+        ],
+        "Mentális": [
+          ["Aggresszió", 13, 0],
+          ["Bátorság", 14, 0],
+          ["Csapatmunka", 14, 0],
+          ["Döntések", 13, 0],
+          ["Eltökéltség", 13, 0],
+          ["Helyezkedés", 12, 0],
+          ["Higgadtság", 12, 0],
+          ["Koncentráció", 12, 0],
+          ["Labda nélküli helyezkedés", 12, 0],
+          ["Megérzés", 14, 0],
+          ["Meglátás", 12, 0],
+          ["Munkabírás", 15, 0],
+          ["Ösztön", 10, 0],
+          ["Vezetői készség", 15, 0]
+        ],
+        "Fizikai": [
+          ["Állóképesség", 16, 0],
+          ["Egyensúly", 13, 0],
+          ["Erő", 10, 0],
+          ["Gyorsaság", 11, 0],
+          ["Gyorsulás", 10, 0],
+          ["Mozgékonyság", 13, 0],
+          ["Természetes erőnlét", 13, 0],
+          ["Ugrásmagasság", 8, 0]
+        ]
+      }
+    },
+    {
+      "nev": "Vencel Németh",
+      "datum": "2030-03-14",
+      "kepessegek": {
+        "Technikai": [
+          ["Beadás", 11, 1],
+          ["Befejezés", 6, 0],
+          ["Cselezés", 10, 1],
+          ["Emberfogás", 8, 1],
+          ["Fejelés", 9, 1],
+          ["Labdakezelés", 15, 0],
+          ["Passz", 13, 1],
+          ["Szerelés", 12, 0],
+          ["Távoli lövések", 9, 1],
+          ["Technika", 12, 1]
+        ],
+        "Pontrúgások": [
+          ["Büntetőrúgás", 4, 1],
+          ["Hosszú bedobás", 5, 1],
+          ["Szabadrúgások", 13, 0],
+          ["Szögletek", 8, 0]
+        ],
+        "Mentális": [
+          ["Aggresszió", 15, 0],
+          ["Bátorság", 9, 0],
+          ["Csapatmunka", 14, 0],
+          ["Döntések", 15, 1],
+          ["Eltökéltség", 11, -2],
+          ["Helyezkedés", 13, 1],
+          ["Higgadtság", 11, 1],
+          ["Koncentráció", 13, 2],
+          ["Labda nélküli helyezkedés", 11, 2],
+          ["Megérzés", 13, 2],
+          ["Meglátás", 14, 3],
+          ["Munkabírás", 14, 0],
+          ["Ösztön", 6, 1],
+          ["Vezetői készség", 8, 1]
+        ],
+        "Fizikai": [
+          ["Állóképesség", 13, 3],
+          ["Egyensúly", 10, 1],
+          ["Erő", 10, 1],
+          ["Gyorsaság", 9, 1],
+          ["Gyorsulás", 11, 1],
+          ["Mozgékonyság", 12, 1],
+          ["Természetes erőnlét", 15, 0],
+          ["Ugrásmagasság", 7, 0]
+        ]
+      }
+    },
+    {
+      "nev": "Manuel Ugarte",
+      "datum": "2030-03-14",
+      "kepessegek": {
+        "Technikai": [
+          ["Beadás", 6, 0],
+          ["Befejezés", 8, 0],
+          ["Cselezés", 9, 0],
+          ["Emberfogás", 13, 0],
+          ["Fejelés", 9, 0],
+          ["Labdakezelés", 12, 0],
+          ["Passz", 12, 0],
+          ["Szerelés", 18, 0],
+          ["Távoli lövések", 7, 0],
+          ["Technika", 12, 0]
+        ],
+        "Pontrúgások": [
+          ["Büntetőrúgás", 8, 1],
+          ["Hosszú bedobás", 9, 0],
+          ["Szabadrúgások", 5, 0],
+          ["Szögletek", 8, 1]
+        ],
+        "Mentális": [
+          ["Aggresszió", 18, 0],
+          ["Bátorság", 18, 0],
+          ["Csapatmunka", 17, 0],
+          ["Döntések", 12, 0],
+          ["Eltökéltség", 15, 0],
+          ["Helyezkedés", 13, 0],
+          ["Higgadtság", 9, 0],
+          ["Koncentráció", 14, 0],
+          ["Labda nélküli helyezkedés", 8, 0],
+          ["Megérzés", 16, 0],
+          ["Meglátás", 9, 0],
+          ["Munkabírás", 17, 0],
+          ["Ösztön", 12, 0],
+          ["Vezetői készség", 10, 0]
+        ],
+        "Fizikai": [
+          ["Állóképesség", 16, 0],
+          ["Egyensúly", 14, 0],
+          ["Erő", 13, 0],
+          ["Gyorsaság", 13, 0],
+          ["Gyorsulás", 14, 0],
+          ["Mozgékonyság", 13, 0],
+          ["Természetes erőnlét", 17, 0],
+          ["Ugrásmagasság", 9, 0]
+        ]
+      }
+    },
+    {
+      "nev": "Hossam Essadak",
+      "datum": "2030-03-14",
+      "kepessegek": {
+        "Technikai": [
+          ["Beadás", 13, 0],
+          ["Befejezés", 7, 0],
+          ["Cselezés", 12, 0],
+          ["Emberfogás", 10, 0],
+          ["Fejelés", 7, 0],
+          ["Labdakezelés", 13, 0],
+          ["Passz", 14, 0],
+          ["Szerelés", 11, 0],
+          ["Távoli lövések", 13, 0],
+          ["Technika", 13, 0]
+        ],
+        "Pontrúgások": [
+          ["Büntetőrúgás", 12, 0],
+          ["Hosszú bedobás", 5, 1],
+          ["Szabadrúgások", 11, 0],
+          ["Szögletek", 12, 0]
+        ],
+        "Mentális": [
+          ["Aggresszió", 12, 0],
+          ["Bátorság", 11, 0],
+          ["Csapatmunka", 12, 0],
+          ["Döntések", 11, 1],
+          ["Eltökéltség", 9, 0],
+          ["Helyezkedés", 13, 1],
+          ["Higgadtság", 12, 1],
+          ["Koncentráció", 13, 0],
+          ["Labda nélküli helyezkedés", 13, 1],
+          ["Megérzés", 13, 0],
+          ["Meglátás", 15, 0],
+          ["Munkabírás", 15, 0],
+          ["Ösztön", 13, 0],
+          ["Vezetői készség", 13, 0]
+        ],
+        "Fizikai": [
+          ["Állóképesség", 12, -1],
+          ["Egyensúly", 12, 0],
+          ["Erő", 11, 0],
+          ["Gyorsaság", 13, 0],
+          ["Gyorsulás", 14, 0],
+          ["Mozgékonyság", 13, 0],
+          ["Természetes erőnlét", 15, 0],
+          ["Ugrásmagasság", 11, 0]
+        ]
+      }
+    },
+    {
+      "nev": "Dávid Sántha",
+      "datum": "2030-03-14",
+      "kepessegek": {
+        "Technikai": [
+          ["Beadás", 4, 1],
+          ["Befejezés", 7, 2],
+          ["Cselezés", 7, 2],
+          ["Emberfogás", 10, 1],
+          ["Fejelés", 8, 3],
+          ["Labdakezelés", 9, 1],
+          ["Passz", 7, 1],
+          ["Szerelés", 11, 2],
+          ["Távoli lövések", 5, 1],
+          ["Technika", 12, 0]
+        ],
+        "Pontrúgások": [
+          ["Büntetőrúgás", 3, 1],
+          ["Hosszú bedobás", 4, 1],
+          ["Szabadrúgások", 9, 1],
+          ["Szögletek", 5, 1]
+        ],
+        "Mentális": [
+          ["Aggresszió", 12, 0],
+          ["Bátorság", 8, 2],
+          ["Csapatmunka", 10, 0],
+          ["Döntések", 13, 1],
+          ["Eltökéltség", 5, 1],
+          ["Helyezkedés", 8, 0],
+          ["Higgadtság", 9, 0],
+          ["Koncentráció", 10, 1],
+          ["Labda nélküli helyezkedés", 8, 1],
+          ["Megérzés", 8, 0],
+          ["Meglátás", 8, 1],
+          ["Munkabírás", 9, 0],
+          ["Ösztön", 7, 1],
+          ["Vezetői készség", 4, 0]
+        ],
+        "Fizikai": [
+          ["Állóképesség", 14, 2],
+          ["Egyensúly", 6, 4],
+          ["Erő", 12, 6],
+          ["Gyorsaság", 11, 3],
+          ["Gyorsulás", 9, 3],
+          ["Mozgékonyság", 9, 2],
+          ["Természetes erőnlét", 17, 0],
+          ["Ugrásmagasság", 18, 1]
+        ]
+      }
+    },
+    {
+      "nev": "Jacopo Fazzini",
+      "datum": "2030-03-14",
+      "kepessegek": {
+        "Technikai": [
+          ["Beadás", 12, 1],
+          ["Befejezés", 11, 1],
+          ["Cselezés", 14, 0],
+          ["Emberfogás", 13, 0],
+          ["Fejelés", 8, 0],
+          ["Labdakezelés", 13, 0],
+          ["Passz", 13, 0],
+          ["Szerelés", 14, 0],
+          ["Távoli lövések", 11, 0],
+          ["Technika", 14, 0]
+        ],
+        "Pontrúgások": [
+          ["Büntetőrúgás", 9, 0],
+          ["Hosszú bedobás", 4, 0],
+          ["Szabadrúgások", 8, 0],
+          ["Szögletek", 11, 0]
+        ],
+        "Mentális": [
+          ["Aggresszió", 13, 0],
+          ["Bátorság", 14, 0],
+          ["Csapatmunka", 14, 0],
+          ["Döntések", 14, 1],
+          ["Eltökéltség", 14, 0],
+          ["Helyezkedés", 14, 1],
+          ["Higgadtság", 13, 0],
+          ["Koncentráció", 14, 0],
+          ["Labda nélküli helyezkedés", 14, 0],
+          ["Megérzés", 15, 0],
+          ["Meglátás", 15, 1],
+          ["Munkabírás", 15, 0],
+          ["Ösztön", 7, 0],
+          ["Vezetői készség", 10, 0]
+        ],
+        "Fizikai": [
+          ["Állóképesség", 13, 0],
+          ["Egyensúly", 14, 0],
+          ["Erő", 11, 0],
+          ["Gyorsaság", 15, 0],
+          ["Gyorsulás", 15, 1],
+          ["Mozgékonyság", 13, 0],
+          ["Természetes erőnlét", 10, 0],
+          ["Ugrásmagasság", 7, 0]
+        ]
+      }
+    },
+    {
+      "nev": "Amario Cozier-Duberry",
+      "datum": "2030-03-14",
+      "kepessegek": {
+        "Technikai": [
+          ["Beadás", 13, 0],
+          ["Befejezés", 12, 0],
+          ["Cselezés", 15, 0],
+          ["Emberfogás", 4, 0],
+          ["Fejelés", 6, 0],
+          ["Labdakezelés", 15, 0],
+          ["Passz", 13, 0],
+          ["Szerelés", 4, 0],
+          ["Távoli lövések", 14, 0],
+          ["Technika", 15, 0]
+        ],
+        "Pontrúgások": [
+          ["Büntetőrúgás", 13, 0],
+          ["Hosszú bedobás", 3, 0],
+          ["Szabadrúgások", 11, 0],
+          ["Szögletek", 11, 0]
+        ],
+        "Mentális": [
+          ["Aggresszió", 8, 0],
+          ["Bátorság", 11, 0],
+          ["Csapatmunka", 9, 0],
+          ["Döntések", 13, 0],
+          ["Eltökéltség", 11, 0],
+          ["Helyezkedés", 7, 0],
+          ["Higgadtság", 14, 0],
+          ["Koncentráció", 13, 0],
+          ["Labda nélküli helyezkedés", 13, 0],
+          ["Megérzés", 13, 0],
+          ["Meglátás", 14, 0],
+          ["Munkabírás", 12, 0],
+          ["Ösztön", 15, 0],
+          ["Vezetői készség", 7, 0]
+        ],
+        "Fizikai": [
+          ["Állóképesség", 12, 0],
+          ["Egyensúly", 14, 0],
+          ["Erő", 9, 0],
+          ["Gyorsaság", 15, 0],
+          ["Gyorsulás", 16, 0],
+          ["Mozgékonyság", 15, 0],
+          ["Természetes erőnlét", 13, 0],
+          ["Ugrásmagasság", 5, 0]
+        ]
+      }
+    },
+    {
+      "nev": "Leon Myrtaj",
+      "datum": "2030-03-14",
+      "kepessegek": {
+        "Technikai": [
+          ["Beadás", 9, 0],
+          ["Befejezés", 15, -1],
+          ["Cselezés", 11, 0],
+          ["Emberfogás", 7, 1],
+          ["Fejelés", 10, -1],
+          ["Labdakezelés", 10, 0],
+          ["Passz", 8, 0],
+          ["Szerelés", 6, -1],
+          ["Távoli lövések", 11, 1],
+          ["Technika", 10, 0]
+        ],
+        "Pontrúgások": [
+          ["Büntetőrúgás", 9, 2],
+          ["Hosszú bedobás", 4, -1],
+          ["Szabadrúgások", 7, -1],
+          ["Szögletek", 10, 1]
+        ],
+        "Mentális": [
+          ["Aggresszió", 12, 0],
+          ["Bátorság", 14, 0],
+          ["Csapatmunka", 8, 0],
+          ["Döntések", 7, 1],
+          ["Eltökéltség", 9, 1],
+          ["Helyezkedés", 8, -1],
+          ["Higgadtság", 8, 1],
+          ["Koncentráció", 7, -1],
+          ["Labda nélküli helyezkedés", 11, 2],
+          ["Megérzés", 8, 1],
+          ["Meglátás", 11, 0],
+          ["Munkabírás", 12, 0],
+          ["Ösztön", 12, 0],
+          ["Vezetői készség", 13, 2]
+        ],
+        "Fizikai": [
+          ["Állóképesség", 10, 0],
+          ["Egyensúly", 9, 1],
+          ["Erő", 9, 1],
+          ["Gyorsaság", 10, 1],
+          ["Gyorsulás", 12, 0],
+          ["Mozgékonyság", 12, 1],
+          ["Természetes erőnlét", 12, 1],
+          ["Ugrásmagasság", 6, 0]
+        ]
+      }
+    },
+    {
+      "nev": "Myron van Brederode",
+      "datum": "2030-03-14",
+      "kepessegek": {
+        "Technikai": [
+          ["Beadás", 14, 0],
+          ["Befejezés", 11, 0],
+          ["Cselezés", 14, 0],
+          ["Emberfogás", 8, 0],
+          ["Fejelés", 9, 0],
+          ["Labdakezelés", 14, 0],
+          ["Passz", 12, 0],
+          ["Szerelés", 7, 0],
+          ["Távoli lövések", 10, 0],
+          ["Technika", 14, 0]
+        ],
+        "Pontrúgások": [
+          ["Büntetőrúgás", 14, 0],
+          ["Hosszú bedobás", 6, 0],
+          ["Szabadrúgások", 11, 0],
+          ["Szögletek", 12, 0]
+        ],
+        "Mentális": [
+          ["Aggresszió", 11, 0],
+          ["Bátorság", 14, 0],
+          ["Csapatmunka", 13, 0],
+          ["Döntések", 13, 0],
+          ["Eltökéltség", 12, 0],
+          ["Helyezkedés", 9, 0],
+          ["Higgadtság", 13, 0],
+          ["Koncentráció", 11, 0],
+          ["Labda nélküli helyezkedés", 14, 0],
+          ["Megérzés", 13, 0],
+          ["Meglátás", 14, 0],
+          ["Munkabírás", 10, 0],
+          ["Ösztön", 13, 0],
+          ["Vezetői készség", 10, 0]
+        ],
+        "Fizikai": [
+          ["Állóképesség", 13, 0],
+          ["Egyensúly", 14, 0],
+          ["Erő", 12, 0],
+          ["Gyorsaság", 13, 0],
+          ["Gyorsulás", 14, 0],
+          ["Mozgékonyság", 14, 0],
+          ["Természetes erőnlét", 14, 0],
+          ["Ugrásmagasság", 8, 0]
+        ]
+      }
+    },
+    {
+      "nev": "Botond Tóth",
+      "datum": "2030-03-14",
+      "kepessegek": {
+        "Technikai": [
+          ["Beadás", 10, 2],
+          ["Befejezés", 5, 1],
+          ["Cselezés", 13, 0],
+          ["Emberfogás", 6, 1],
+          ["Fejelés", 7, 0],
+          ["Labdakezelés", 9, 2],
+          ["Passz", 12, 1],
+          ["Szerelés", 3, 0],
+          ["Távoli lövések", 5, 0],
+          ["Technika", 12, 1]
+        ],
+        "Pontrúgások": [
+          ["Büntetőrúgás", 4, 0],
+          ["Hosszú bedobás", 1, 0],
+          ["Szabadrúgások", 10, -1],
+          ["Szögletek", 6, 0]
+        ],
+        "Mentális": [
+          ["Aggresszió", 14, 0],
+          ["Bátorság", 7, 0],
+          ["Csapatmunka", 15, -1],
+          ["Döntések", 12, 3],
+          ["Eltökéltség", 12, 0],
+          ["Helyezkedés", 3, 0],
+          ["Higgadtság", 9, 1],
+          ["Koncentráció", 5, 0],
+          ["Labda nélküli helyezkedés", 10, 4],
+          ["Megérzés", 8, 3],
+          ["Meglátás", 7, 1],
+          ["Munkabírás", 13, 0],
+          ["Ösztön", 13, 0],
+          ["Vezetői készség", 2, 2]
+        ],
+        "Fizikai": [
+          ["Állóképesség", 13, 4],
+          ["Egyensúly", 12, 3],
+          ["Erő", 8, 4],
+          ["Gyorsaság", 13, 4],
+          ["Gyorsulás", 14, 2],
+          ["Mozgékonyság", 12, 2],
+          ["Természetes erőnlét", 13, 0],
+          ["Ugrásmagasság", 12, 3]
+        ]
+      }
+    },
+    {
+      "nev": "Csanád Vilmos Dénes",
+      "datum": "2030-03-14",
+      "kepessegek": {
+        "Technikai": [
+          ["Beadás", 12, 1],
+          ["Befejezés", 10, 0],
+          ["Cselezés", 15, 1],
+          ["Emberfogás", 4, 0],
+          ["Fejelés", 5, 0],
+          ["Labdakezelés", 12, 0],
+          ["Passz", 10, 0],
+          ["Szerelés", 4, 0],
+          ["Távoli lövések", 10, 0],
+          ["Technika", 12, 1]
+        ],
+        "Pontrúgások": [
+          ["Büntetőrúgás", 11, 1],
+          ["Hosszú bedobás", 7, -2],
+          ["Szabadrúgások", 8, -2],
+          ["Szögletek", 11, 1]
+        ],
+        "Mentális": [
+          ["Aggresszió", 8, 0],
+          ["Bátorság", 11, 0],
+          ["Csapatmunka", 12, 0],
+          ["Döntések", 10, 0],
+          ["Eltökéltség", 11, 0],
+          ["Helyezkedés", 5, -1],
+          ["Higgadtság", 12, 1],
+          ["Koncentráció", 9, -1],
+          ["Labda nélküli helyezkedés", 15, 2],
+          ["Megérzés", 13, 1],
+          ["Meglátás", 9, 1],
+          ["Munkabírás", 11, 1],
+          ["Ösztön", 12, 0],
+          ["Vezetői készség", 8, 2]
+        ],
+        "Fizikai": [
+          ["Állóképesség", 10, 2],
+          ["Egyensúly", 13, 1],
+          ["Erő", 8, 1],
+          ["Gyorsaság", 12, 1],
+          ["Gyorsulás", 14, 1],
+          ["Mozgékonyság", 15, 1],
+          ["Természetes erőnlét", 10, 0],
+          ["Ugrásmagasság", 11, 2]
+        ]
+      }
+    },
+    {
+      "nev": "Bendegúz Kovács",
+      "datum": "2030-03-14",
+      "kepessegek": {
+        "Technikai": [
+          ["Beadás", 5, 0],
+          ["Befejezés", 16, 0],
+          ["Cselezés", 12, 0],
+          ["Emberfogás", 6, 0],
+          ["Fejelés", 14, 0],
+          ["Labdakezelés", 12, 1],
+          ["Passz", 9, 0],
+          ["Szerelés", 4, 0],
+          ["Távoli lövések", 14, 1],
+          ["Technika", 12, 0]
+        ],
+        "Pontrúgások": [
+          ["Büntetőrúgás", 13, 0],
+          ["Hosszú bedobás", 6, 0],
+          ["Szabadrúgások", 11, 0],
+          ["Szögletek", 5, 1]
+        ],
+        "Mentális": [
+          ["Aggresszió", 12, 0],
+          ["Bátorság", 10, 0],
+          ["Csapatmunka", 11, 0],
+          ["Döntések", 10, 1],
+          ["Eltökéltség", 17, 0],
+          ["Helyezkedés", 8, 0],
+          ["Higgadtság", 16, 0],
+          ["Koncentráció", 11, 0],
+          ["Labda nélküli helyezkedés", 14, 0],
+          ["Megérzés", 13, 0],
+          ["Meglátás", 11, 1],
+          ["Munkabírás", 11, 0],
+          ["Ösztön", 13, 0],
+          ["Vezetői készség", 13, 0]
+        ],
+        "Fizikai": [
+          ["Állóképesség", 12, 0],
+          ["Egyensúly", 12, 0],
+          ["Erő", 15, 0],
+          ["Gyorsaság", 13, 1],
+          ["Gyorsulás", 10, 1],
+          ["Mozgékonyság", 10, 0],
+          ["Természetes erőnlét", 12, 0],
+          ["Ugrásmagasság", 18, 0]
+        ]
+      }
     }
   ]
 }

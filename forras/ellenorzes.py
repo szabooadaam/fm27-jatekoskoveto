@@ -25,7 +25,7 @@ for s in kep['leolvasasok']:
     assert s['nev'] in ismert, f'Ismeretlen játékos: {s["nev"]}'
     sorok = [x for cs in s['kepessegek'].values() for x in cs]
     assert len({x[0] for x in sorok}) == len(sorok), f'{s["nev"]}: ismétlődő képesség'
-    for n, ertek, valtozas in sorok:
-        assert 1 <= ertek <= 20 and 1 <= ertek - valtozas <= 20, f'{s["nev"]}: hibás érték: {n}'
+    for n, ertek, valtozas in sorok:   # a játék 0-ról induló értéket is mutathat (pl. 2, +2)
+        assert 1 <= ertek <= 20 and 0 <= ertek - valtozas <= 20, f'{s["nev"]}: hibás érték: {n}'
     print(s['datum'], s['nev'], len(sorok), 'képesség')
 print('Rendben.')
