@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Debrecen Játékoskövető</title>
+<meta name="description" content="A Debrecen játékosainak CA- és PA-fejlődése egy Football Manager-mentésben, mérésről mérésre.">
+<meta name="theme-color" content="#eef2ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1310" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Játékosok">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&amp;display=swap" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="app">
+  <header class="head">
+    <h1 class="page-title" id="title">Debrecen</h1>
+    <p class="summary" id="summary"></p>
+    <div class="seg" id="period" role="group" aria-label="Időszak" style="--n:4"><span class="seg-thumb"></span><button type="button" data-p="fel">Fél év</button><button type="button" data-p="ev">1 év</button><button type="button" data-p="mind">Teljes</button><button type="button" data-p="egyeni">Egyéni</button></div>
+    <div class="range" id="range" hidden><select id="from" aria-label="Kezdő mérés"></select><span aria-hidden="true">–</span><select id="to" aria-label="Záró mérés"></select></div>
+    <p class="period" id="periodText" aria-live="polite"></p>
+  </header>
+  <main class="list scroll" id="list"><p class="msg">Betöltés…</p></main>
+  <nav class="tabbar" id="tabbar" aria-label="Csapatok"><span class="lens" id="lens"></span>
+    <button type="button" data-go="debrecen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 2.5v5.6c0 4.4-2.9 7.9-7 9.9-4.1-2-7-5.500-7-9.900V5.500z"/></svg><span class="lbl">Debrecen</span></button>
+    <button type="button" data-go="debrecen2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 2.500v5.600c0 4.400-2.900 7.900-7 9.900-4.100-2-7-5.500-7-9.900V5.500zM10 8.500v6M14 8.500v6"/></svg><span class="lbl">Debrecen II</span></button>
+    <button type="button" data-go="u19"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 14c0-4-2.500-6.500-7-6.500 0 4.500 2.500 6.500 7 6.500zM12 11c0-4 2.500-7 7-7 0 4.500-2.500 7-7 7z"/></svg><span class="lbl">U19</span></button>
+  </nav>
+</div>
+<dialog id="sheet" aria-labelledby="pname"></dialog>
+<script src="js/app.js"></script>
+</body>
+</html>

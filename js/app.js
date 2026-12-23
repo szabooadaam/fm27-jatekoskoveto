@@ -1,0 +1,208 @@
+/* Debrecen Játékoskövető – minden adat a data/meresek.json fájlból jön, a játékost a neve azonosítja. */
+(function () {
+  const $ = (s, el) => (el || document).querySelector(s);
+  const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+  const store = {
+    get(k) { try { return localStorage.getItem('jatekoskoveto.' + k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem('jatekoskoveto.' + k, v); } catch (e) { /* privát mód */ } },
+  };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+  const TEAMS = { debrecen: 'Debrecen', debrecen2: 'Debrecen II', u19: 'U19' };
+  const COLS = [
+    ['name', 'Név', '', 1], ['ca', 'CA', 'c-num', -1], ['pa', 'PA', 'c-num', -1],
+    ['age', 'Kor', 'c-age', 1], ['pos', 'Poszt', 'c-pos', 1], ['delta', 'CA ±', 'c-delta', -1],
+  ];
+  const DAY = 864e5;
+  const time = (d) => Date.parse(d + 'T00:00:00Z');
+  const day = (d) => d.replace(/-/g, '.') + '.';
+  const dec = (n) => n.toFixed(1).replace('.', ',');
+
+  let M = [];                 // mérések időrendben
+  const hist = new Map();     // név -> [{ i, date, team, ca, pa, age, pos }]
+  let team = store.get('team') in TEAMS ? store.get('team') : 'debrecen';
+  let period = ['fel', 'ev', 'mind', 'egyeni'].includes(store.get('period')) ? store.get('period') : 'fel';
+  let from = 0; let to = 0;   // az egyéni időszak mérései
+  let sort = { key: 'ca', dir: -1 };
+  try { const s = JSON.parse(store.get('sort')); if (s && COLS.some((c) => c[0] === s.key) && Math.abs(s.dir) === 1) sort = s; } catch (e) { /* alapértelmezett */ }
+
+  // ---------- időszak ----------
+  // Fél évnél és egy évnél az a mérés az alap, amelyik a legközelebb van a kívánt naphoz.
+  function bounds() {
+    const last = M.length - 1;
+    if (period === 'egyeni') return [from, to];
+    if (period === 'mind' || last < 1) return [0, last];
+    const target = time(M[last].datum) - (period === 'fel' ? 182.5 : 365) * DAY;
+    let best = 0;
+    for (let i = 1; i < last; i++) if (Math.abs(time(M[i].datum) - target) < Math.abs(time(M[best].datum) - target)) best = i;
+    return [best, last];
+  }
+
+  function rows() {
+    const [a, b] = bounds();
+    return (M[b].csapatok[team] || []).map(([name]) => {
+      const h = hist.get(name).filter((r) => r.i >= a && r.i <= b);
+      const now = h[h.length - 1]; const base = h[0];
+      return { name, ...now, base, isNew: h.length < 2, delta: h.length < 2 ? null : now.ca - base.ca, dpa: h.length < 2 ? null : now.pa - base.pa };
+    });
+  }
+
+  // a posztok a pályán hátulról előre rendeződnek
+  const LINES = ['GK', 'D', 'D/WB', 'WB', 'DM', 'M', 'M/AM', 'AM', 'ST'];
+  const line = (p) => { const k = p.split(',')[0].trim(); const base = LINES.includes(k) ? k : k.replace(/[RLC]+$/, ''); const i = LINES.indexOf(base); return i < 0 ? 99 : i; };
+  function compare(x, y) {
+    const k = sort.key; let r;
+    if (k === 'delta' && (x.delta === null || y.delta === null)) { r = (x.delta === null) - (y.delta === null); if (r) return r; return x.name.localeCompare(y.name, 'hu'); }
+    if (k === 'name') r = x.name.localeCompare(y.name, 'hu');
+    else if (k === 'pos') r = line(x.pos) - line(y.pos) || x.pos.localeCompare(y.pos);
+    else r = x[k] - y[k];
+    return r * sort.dir || y.ca - x.ca || x.name.localeCompare(y.name, 'hu');
+  }
+
+  function change(d, cls) {
+    const c = cls || '';
+    if (d === null) return '<span class="d ' + c + '">új</span>';
+    if (d === 0) return '<span class="d ' + c + '">0</span>';
+    return '<span class="d ' + (d > 0 ? 'up ' : 'down ') + c + '">' + (d > 0 ? '▲ ' : '▼ ') + Math.abs(d) + '</span>';
+  }
+
+  // ---------- lista ----------
+  function render() {
+    const [a, b] = bounds(); const multi = M.length > 1;
+    if (!multi && sort.key === 'delta') sort = { key: 'ca', dir: -1 };
+    const list = rows().sort(compare);
+    const avg = (k) => (list.length ? dec(list.reduce((s, r) => s + r[k], 0) / list.length) : '–');
+    $('#title').textContent = TEAMS[team];
+    $('#summary').textContent = list.length + ' játékos · kor ' + avg('age') + ' · CA ' + avg('ca') + ' · PA ' + avg('pa') + ' (átlag)';
+
+    const keys = ['fel', 'ev', 'mind', 'egyeni'];
+    $$('#period button').forEach((x) => { x.disabled = !multi; x.setAttribute('aria-pressed', String(x.dataset.p === period)); });
+    $('#period .seg-thumb').style.transform = 'translateX(' + keys.indexOf(period) * 100 + '%)';
+    $('#range').hidden = !multi || period !== 'egyeni';
+    $('#periodText').textContent = multi
+      ? 'Változás: ' + day(M[a].datum) + ' → ' + day(M[b].datum)
+      : 'Első mérés: ' + day(M[0].datum) + ' A változás a következő méréstől látszik.';
+
+    const cols = COLS.filter((c) => multi || c[0] !== 'delta');
+    const th = cols.map(([k, label, cls]) => {
+      const on = sort.key === k;
+      return '<th scope="col" class="' + cls + '"' + (on ? ' aria-sort="' + (sort.dir > 0 ? 'ascending' : 'descending') + '"' : '') + '><button type="button" data-sort="' + k + '">' + label + (on ? '<span aria-hidden="true">' + (sort.dir > 0 ? '▲' : '▼') + '</span>' : '') + '</button></th>';
+    }).join('');
+    const tr = list.map((r) => '<tr data-name="' + esc(r.name) + '"><td><button type="button" class="pname">' + esc(r.name) + '</button></td><td class="ca">' + r.ca + '</td><td>' + r.pa + (multi && r.dpa ? change(r.dpa, 'small') : '') + '</td><td>' + r.age + '</td><td class="pos">' + esc(r.pos) + '</td>' + (multi ? '<td>' + change(r.delta) + '</td>' : '') + '</tr>').join('');
+    $('#list').innerHTML = list.length ? '<table id="players"><thead><tr>' + th + '</tr></thead><tbody>' + tr + '</tbody></table>' : '<p class="msg">Ehhez a csapathoz ebben a mérésben nincs adat.</p>';
+
+    $$('#tabbar button').forEach((x) => { if (x.dataset.go === team) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
+    $('#lens').style.transform = 'translateX(' + Object.keys(TEAMS).indexOf(team) * 100 + '%)';
+  }
+
+  // ---------- grafikon ----------
+  function chart(h) {
+    const W = 340; const H = 210; const L = 30; const R = 62; const T = 18; const B = 28;
+    let lo = Math.floor((Math.min(...h.map((r) => r.ca)) - 4) / 10) * 10;
+    let hi = Math.ceil((Math.max(...h.map((r) => r.pa)) + 4) / 10) * 10;
+    lo = Math.max(0, lo); hi = Math.min(200, hi);
+    const step = hi - lo > 80 ? 40 : hi - lo > 40 ? 20 : 10;
+    lo = Math.floor(lo / step) * step;
+    const t0 = time(h[0].date); const t1 = time(h[h.length - 1].date);
+    const x = (r) => (t1 === t0 ? (L + W - R) / 2 : L + 8 + (time(r.date) - t0) / (t1 - t0) * (W - R - L - 8));
+    const y = (v) => T + (hi - v) / (hi - lo) * (H - T - B);
+    let s = '';
+    for (let v = lo; v <= hi; v += step) s += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + v + '</text>';
+    s += '<line class="cross" y1="' + T + '" y2="' + (H - B) + '" visibility="hidden"/>';
+    ['pa', 'ca'].forEach((k) => {
+      s += '<g class="s-' + k + '"><path d="' + h.map((r, i) => (i ? 'L' : 'M') + x(r).toFixed(1) + ' ' + y(r[k]).toFixed(1)).join('') + '"/>';
+      h.forEach((r) => { s += '<circle cx="' + x(r).toFixed(1) + '" cy="' + y(r[k]).toFixed(1) + '" r="5"/>'; });
+      s += '</g>';
+    });
+    const e = h[h.length - 1]; let yp = y(e.pa); let yc = y(e.ca);
+    if (yc - yp < 15) { const m = (yc + yp) / 2; yp = m - 7.5; yc = m + 7.5; }   // a két felirat ne érjen össze
+    s += '<text class="end" x="' + (x(e) + 10) + '" y="' + (yp + 4) + '">PA ' + e.pa + '</text><text class="end" x="' + (x(e) + 10) + '" y="' + (yc + 4) + '">CA ' + e.ca + '</text>';
+    const month = (d) => d.slice(0, 7).replace('-', '.') + '.';
+    if (h.length === 1) s += '<text x="' + x(e) + '" y="' + (H - 8) + '" text-anchor="middle">' + month(e.date) + '</text>';
+    else s += '<text x="' + L + '" y="' + (H - 8) + '">' + month(h[0].date) + '</text><text x="' + x(e) + '" y="' + (H - 8) + '" text-anchor="middle">' + month(e.date) + '</text>';
+    return { svg: '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="A CA és a PA alakulása; a pontos értékek a lenti táblázatban">' + s + '</svg>', x, W };
+  }
+
+  function bindChart(box, h, c) {
+    const tip = $('.tip', box); const cross = $('.cross', box);
+    const show = (e) => {
+      const w = box.clientWidth; const px = (e.clientX - box.getBoundingClientRect().left) / w * c.W;
+      const r = h.reduce((m, q) => (Math.abs(c.x(q) - px) < Math.abs(c.x(m) - px) ? q : m));
+      tip.hidden = false; tip.innerHTML = '<b>' + day(r.date) + '</b><br>PA ' + r.pa + '<br>CA ' + r.ca;
+      const left = c.x(r) / c.W * w;
+      tip.style.left = (left > w / 2 ? left - tip.offsetWidth - 12 : left + 12) + 'px';
+      cross.setAttribute('x1', c.x(r)); cross.setAttribute('x2', c.x(r)); cross.setAttribute('visibility', 'visible');
+    };
+    const hide = () => { tip.hidden = true; cross.setAttribute('visibility', 'hidden'); };
+    box.addEventListener('pointermove', show); box.addEventListener('pointerdown', show);
+    box.addEventListener('pointerleave', hide); box.addEventListener('pointercancel', hide);
+  }
+
+  // ---------- játékoslap ----------
+  const sheet = $('#sheet');
+  function open(name) {
+    const r = rows().find((q) => q.name === name); if (!r) return;
+    const h = hist.get(name); const c = chart(h); const multi = h.length > 1;
+    const tile = (k, label, d) => '<div class="card tile"><div class="k"><span class="key s-' + k + '"></span>' + label + '</div><div class="v">' + r[k] + '</div>' + (r.isNew ? '' : change(d)) + '</div>';
+    const table = h.map((q, i) => { const p = h[i - 1]; return '<tr><td>' + day(q.date) + '</td><td>' + TEAMS[q.team] + '</td><td>' + q.age + '</td><td>' + q.ca + (p ? change(q.ca - p.ca) : '') + '</td><td>' + q.pa + (p ? change(q.pa - p.pa) : '') + '</td></tr>'; }).reverse().join('');
+    sheet.innerHTML = '<div class="dhead"><div><h2 id="pname">' + esc(name) + '</h2><div class="meta"><span class="gpos">' + esc(r.pos) + '</span>' + r.age + ' éves · ' + TEAMS[r.team] + '</div></div><button type="button" class="close" aria-label="Bezárás"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>'
+      + '<div class="tiles">' + tile('ca', 'CA · jelenlegi', r.delta) + tile('pa', 'PA · lehetséges', r.dpa) + '</div>'
+      + (r.isNew ? '' : '<p class="period">Változás: ' + day(r.base.date) + ' → ' + day(r.date) + '</p>')
+      + '<div class="card"><h3>Fejlődés</h3><div class="chart">' + c.svg + '<div class="tip" hidden></div></div>'
+      + (multi ? '' : '<p class="hint">Eddig egy mérés van. A következő után itt vonal mutatja a változást.</p>') + '</div>'
+      + '<div class="card hist"><h3>Mérések</h3><table><thead><tr><th scope="col">Dátum</th><th scope="col">Csapat</th><th scope="col">Kor</th><th scope="col">CA</th><th scope="col">PA</th></tr></thead><tbody>' + table + '</tbody></table></div>';
+    sheet.showModal(); sheet.scrollTop = 0;
+    bindChart($('.chart', sheet), h, c);
+  }
+  sheet.addEventListener('click', (e) => { if (e.target === sheet || e.target.closest('.close')) sheet.close(); });
+
+  // ---------- kezelés ----------
+  $('#list').addEventListener('click', (e) => {
+    const s = e.target.closest('button[data-sort]');
+    if (s) {
+      const k = s.dataset.sort;
+      sort = sort.key === k ? { key: k, dir: -sort.dir } : { key: k, dir: COLS.find((c) => c[0] === k)[3] };
+      store.set('sort', JSON.stringify(sort)); render(); $('[data-sort="' + k + '"]').focus({ preventScroll: true });
+      return;
+    }
+    const tr = e.target.closest('tr[data-name]'); if (tr) open(tr.dataset.name);
+  });
+  $('#tabbar').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-go]'); if (!b || !M.length) return;
+    team = b.dataset.go; store.set('team', team); render(); $('#list').scrollTop = 0;
+  });
+  $('#period').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-p]'); if (!b || !M.length) return;
+    period = b.dataset.p; store.set('period', period); render();
+  });
+  $('#from').addEventListener('change', (e) => { from = Number(e.target.value); if (from >= to) to = from + 1; syncRange(); render(); });
+  $('#to').addEventListener('change', (e) => { to = Number(e.target.value); if (to <= from) from = to - 1; syncRange(); render(); });
+  function syncRange() { $('#from').value = from; $('#to').value = to; }
+
+  // ---------- indulás ----------
+  fetch('data/meresek.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
+    M = d.meresek.slice().sort((a, b) => time(a.datum) - time(b.datum));
+    M.forEach((m, i) => Object.keys(TEAMS).forEach((t) => (m.csapatok[t] || []).forEach(([name, ca, pa, age, pos]) => {
+      if (!hist.has(name)) hist.set(name, []);
+      hist.get(name).push({ i, date: m.datum, team: t, ca, pa, age, pos });
+    })));
+    to = M.length - 1; from = 0;
+    const opt = (i) => '<option value="' + i + '">' + day(M[i].datum) + '</option>';
+    $('#from').innerHTML = M.slice(0, -1).map((m, i) => opt(i)).join('');
+    $('#to').innerHTML = M.slice(1).map((m, i) => opt(i + 1)).join('');
+    syncRange(); render();
+  }).catch(() => { $('#list').innerHTML = '<p class="msg">Az adatok nem töltődtek be. Kapcsold be a netet, és nyisd meg újra az appot.</p>'; });
+
+  // offline működés; új kiadásnál egyszer magától újratölt
+  if ('serviceWorker' in navigator) {
+    const had = !!navigator.serviceWorker.controller; let done = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !done) { done = true; location.reload(); } });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+      let hiddenAt = 0;
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+        reg.update().catch(() => { /* nincs net */ });
+        if (Date.now() - hiddenAt > 10 * 60 * 1000 && !sheet.open) location.reload();   // friss adat hosszabb szünet után
+      });
+    }).catch(() => { /* offline mód nélkül is működik */ });
+  }
+})();

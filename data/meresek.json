@@ -1,0 +1,77 @@
+{
+  "meresek": [
+    {
+      "datum": "2030-03-14",
+      "csapatok": {
+        "debrecen": [
+          ["Balázs Tóth", 128, 135, 32, "GK"],
+          ["Manuel Ugarte", 136, 152, 28, "DM, MC"],
+          ["Dániel Veszelinov", 113, 120, 28, "GK"],
+          ["Milán Tóth", 119, 125, 28, "AML, ST"],
+          ["Sean Roughan", 129, 137, 27, "DLC"],
+          ["Mihály Kata", 120, 135, 27, "DM, MC"],
+          ["Wagner Pina", 124, 136, 27, "D/WBR"],
+          ["Miljan Krpić", 128, 128, 26, "DC"],
+          ["Jacopo Fazzini", 137, 147, 26, "M/AMC"],
+          ["Myron van Brederode", 134, 134, 26, "AMRL"],
+          ["Levente Babós", 93, 120, 26, "DRC"],
+          ["Csanád Vilmos Dénes", 119, 127, 25, "AMRLC, ST"],
+          ["Patrik Kovács", 116, 123, 25, "D/WBL"],
+          ["Noah Fenyő", 116, 124, 24, "DM, MC"],
+          ["Hossam Essadak", 117, 135, 24, "M/AMC"],
+          ["Amario Cozier-Duberry", 131, 150, 24, "AMRL"],
+          ["Zalán Átrok", 118, 146, 24, "AMLC"],
+          ["Bence Szakos", 109, 137, 23, "DRC"],
+          ["Vencel Németh", 116, 123, 22, "DM, MC"],
+          ["Bendegúz Kovács", 125, 132, 22, "ST"],
+          ["Milán Sánta", 96, 114, 22, "DR"],
+          ["Dani Babos", 119, 140, 21, "DC"],
+          ["Leon Myrtaj", 91, 126, 21, "AMLC"],
+          ["Dávid Hermann", 93, 115, 20, "DC"],
+          ["Botond Tóth", 94, 133, 18, "AML"],
+          ["István Török", 77, 127, 18, "ST"],
+          ["Dávid Sántha", 74, 123, 18, "MC"],
+          ["László Szabó", 84, 132, 17, "DM"]
+        ],
+        "debrecen2": [
+          ["Zalán Vancsa", 112, 128, 25, "AML"],
+          ["Emin Kujović", 110, 122, 25, "DM, MC"],
+          ["Bálint Tuska", 87, 95, 21, "GK"],
+          ["Kristóf Lakatos", 105, 118, 21, "DC"],
+          ["Dénes Szakál", 106, 110, 20, "DC, DM"],
+          ["Balázs Papp", 76, 90, 19, "MC"],
+          ["Artúr Fehérvári", 56, 70, 19, "DC"],
+          ["Krisztián Fónai", 95, 139, 18, "ST"],
+          ["Kristóf Bihari", 99, 146, 18, "AMR"],
+          ["Péter Farkas", 97, 128, 17, "ST"]
+        ],
+        "u19": [
+          ["Péter Szanyi", 81, 115, 17, "ST"],
+          ["Alen Gyurovics", 59, 61, 17, "DC"],
+          ["Dárius Bednar", 61, 70, 17, "AML"],
+          ["Gábor Tóth", 81, 116, 16, "DC"],
+          ["Maxim Reznek", 66, 118, 16, "DR"],
+          ["Alexandru Tronaru", 62, 102, 16, "ST"],
+          ["Dániel Simon", 46, 100, 16, "DL"],
+          ["Zoltán Csősz", 55, 57, 16, "AML"],
+          ["Márk Hadobás", 57, 91, 16, "GK"],
+          ["Ádám Pintér", 78, 122, 16, "ST"],
+          ["Jun He", 40, 81, 16, "AML"],
+          ["Flórián Földi", 52, 57, 16, "DC"],
+          ["József Balogh", 40, 54, 15, "MC"],
+          ["József Szatmári", 32, 41, 15, "AML"],
+          ["László Stieber", 70, 129, 15, "MC"],
+          ["János Szabó", 82, 115, 15, "ST"],
+          ["Gábor Orján", 59, 105, 15, "D/WBR"],
+          ["Benedek Lakatos", 43, 94, 15, "DR"],
+          ["József Petics", 43, 124, 15, "DC"],
+          ["Botond Orján", 47, 53, 15, "ST"],
+          ["László Székely", 49, 69, 15, "DL"],
+          ["Ferenc Szegedi", 47, 70, 15, "ML"],
+          ["Márton Fekete", 42, 68, 15, "AMR"],
+          ["József Zahuczky", 49, 53, 15, "MR"]
+        ]
+      }
+    }
+  ]
+}

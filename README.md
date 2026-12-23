@@ -1,0 +1,25 @@
+# Debrecen Játékoskövető
+
+A Debrecen, a Debrecen II és az U19 játékosainak CA- és PA-fejlődése egy Football Manager 27-mentésben.
+Telefonra tehető, net nélkül is működő webapp: **https://szabooadaam.github.io/fm27-jatekoskoveto/**
+
+Nem hivatalos rajongói projekt, nem áll kapcsolatban a Sports Interactive-val vagy a SEGA-val.
+
+## iPhone-ra telepítés
+
+1. Nyisd meg a fenti címet Safariban.
+2. Megosztás → Főképernyőhöz adás.
+3. Nyisd meg egyszer az ikonról, nettel. Utána offline is megy.
+
+## Új mérés
+
+A `data/meresek.json` fájl `meresek` listájába kerül egy új elem, a régiek maradnak:
+
+```json
+{ "datum": "2030-09-14", "csapatok": { "debrecen": [["Név", 128, 135, 32, "GK"]], "debrecen2": [], "u19": [] } }
+```
+
+A sorrend: név, CA, PA, kor, poszt. A dátum a játékbeli nap. A játékost a neve köti össze a mérések között,
+ezért mindig ugyanúgy kell írni; csapatváltáskor is megmarad az előzménye.
+
+Ellenőrzés feltöltés előtt: `python forras/ellenorzes.py`
