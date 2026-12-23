@@ -18,4 +18,14 @@ for m in adat['meresek']:
             assert 13 < kor < 50 and poszt, f'{m["datum"]}: hibás kor vagy poszt: {nev}'
         atlag = sum(j[3] for j in jatekosok) / max(1, len(jatekosok))
         print(m['datum'], csapat, len(jatekosok), 'játékos, átlagkor', round(atlag, 1))
+kep = json.loads((pathlib.Path(__file__).parent.parent / 'data' / 'kepessegek.json').read_text(encoding='utf-8'))
+ismert = {j[0] for m in adat['meresek'] for cs in m['csapatok'].values() for j in cs}
+for s in kep['leolvasasok']:
+    date.fromisoformat(s['datum'])
+    assert s['nev'] in ismert, f'Ismeretlen játékos: {s["nev"]}'
+    sorok = [x for cs in s['kepessegek'].values() for x in cs]
+    assert len({x[0] for x in sorok}) == len(sorok), f'{s["nev"]}: ismétlődő képesség'
+    for n, ertek, valtozas in sorok:
+        assert 1 <= ertek <= 20 and 1 <= ertek - valtozas <= 20, f'{s["nev"]}: hibás érték: {n}'
+    print(s['datum'], s['nev'], len(sorok), 'képesség')
 print('Rendben.')

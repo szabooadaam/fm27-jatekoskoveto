@@ -1,9 +1,9 @@
 /* Offline működés: ha van net, a friss fájl jön, net nélkül (vagy 4 mp után) a tárolt példány.
  * Csak a saját gyorsítótárát törli, mert a github.io címen más appok is osztoznak rajta. */
 const PREFIX = 'jatekoskoveto-';
-const VERSION = PREFIX + '1';
+const VERSION = PREFIX + '2';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&display=swap';
-const FILES = ['./', './index.html', './manifest.webmanifest', './css/app.css', './js/app.js', './data/meresek.json',
+const FILES = ['./', './index.html', './manifest.webmanifest', './css/app.css', './js/app.js', './data/meresek.json', './data/kepessegek.json',
   './fonts/inter-latin-wght-normal.woff2', './fonts/inter-latin-ext-wght-normal.woff2',
   './icons/icon-32.png', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 

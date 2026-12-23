@@ -19,6 +19,7 @@
 
   let M = [];                 // mérések időrendben
   const hist = new Map();     // név -> [{ i, date, team, ca, pa, age, pos }]
+  const skills = new Map();   // név -> a legfrissebb képesség-leolvasás
   let team = store.get('team') in TEAMS ? store.get('team') : 'debrecen';
   let period = ['fel', 'ev', 'mind', 'egyeni'].includes(store.get('period')) ? store.get('period') : 'fel';
   let from = 0; let to = 0;   // az egyéni időszak mérései
@@ -137,6 +138,20 @@
     box.addEventListener('pointerleave', hide); box.addEventListener('pointercancel', hide);
   }
 
+  // ---------- képességek ----------
+  // A sáv a mostani érték (1–20), a vonás a korábbi; a változást a játék „Minden idők” adata adja.
+  function skillCards(name) {
+    const s = skills.get(name); if (!s) return '';
+    const all = Object.values(s.kepessegek).flat();
+    const up = all.filter((x) => x[2] > 0).length; const down = all.filter((x) => x[2] < 0).length;
+    const groups = Object.entries(s.kepessegek).map(([g, l]) => '<div class="card skills' + (l.some((x) => x[2]) ? '' : ' same') + '"><div class="shead"><h3>' + esc(g) + '</h3><span>átlag ' + dec(l.reduce((a, x) => a + x[1], 0) / l.length) + '</span></div><ul>'
+      + l.map(([n, v, d]) => '<li' + (d ? '' : ' class="same"') + '><span>' + esc(n) + '</span><span class="bar" aria-hidden="true"><b style="width:' + v * 5 + '%"></b>' + (d ? '<i style="left:' + (v - d) * 5 + '%"></i>' : '') + '</span><span class="sv">' + v + '</span><span class="sd">' + (d ? change(d) : '') + '</span></li>').join('') + '</ul></div>').join('');
+    return '<section id="skills" aria-label="Képességek"><div class="shead top"><h3>Képességek</h3><span>' + (up ? '<span class="d up">▲ ' + up + '</span> ' : '') + (down ? '<span class="d down">▼ ' + down + '</span> ' : '') + all.length + '-ból változott</span></div>'
+      + '<p class="hint">Leolvasva: ' + day(s.datum) + ' A változás a játék „Minden idők” adata, nem a fenti időszaké.</p>'
+      + '<div class="seg" role="group" aria-label="Képességek szűrése" style="--n:2"><span class="seg-thumb"></span><button type="button" data-skill="all" aria-pressed="true">Mind</button><button type="button" data-skill="changed" aria-pressed="false">Csak a változók</button></div>'
+      + '<p class="skey"><span class="bar"><b style="width:100%"></b></span> most (1–20) <i></i> korábbi érték</p>' + groups + '</section>';
+  }
+
   // ---------- játékoslap ----------
   const sheet = $('#sheet');
   function open(name) {
@@ -149,10 +164,18 @@
       + (r.isNew ? '' : '<p class="period">Változás: ' + day(r.base.date) + ' → ' + day(r.date) + '</p>')
       + '<div class="card"><h3>Fejlődés</h3><div class="chart">' + c.svg + '<div class="tip" hidden></div></div>'
       + (multi ? '' : '<p class="hint">Eddig egy mérés van. A következő után itt vonal mutatja a változást.</p>') + '</div>'
+      + skillCards(name)
       + '<div class="card hist"><h3>Mérések</h3><table><thead><tr><th scope="col">Dátum</th><th scope="col">Csapat</th><th scope="col">Kor</th><th scope="col">CA</th><th scope="col">PA</th></tr></thead><tbody>' + table + '</tbody></table></div>';
     sheet.showModal(); sheet.scrollTop = 0;
     bindChart($('.chart', sheet), h, c);
   }
+  sheet.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-skill]'); if (!b) return;
+    const only = b.dataset.skill === 'changed';
+    $('#skills').classList.toggle('only', only);
+    $$('[data-skill]', sheet).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    $('#skills .seg-thumb').style.transform = 'translateX(' + (only ? 100 : 0) + '%)';
+  });
   sheet.addEventListener('click', (e) => { if (e.target === sheet || e.target.closest('.close')) sheet.close(); });
 
   // ---------- kezelés ----------
@@ -191,6 +214,11 @@
     $('#to').innerHTML = M.slice(1).map((m, i) => opt(i + 1)).join('');
     syncRange(); render();
   }).catch(() => { $('#list').innerHTML = '<p class="msg">Az adatok nem töltődtek be. Kapcsold be a netet, és nyisd meg újra az appot.</p>'; });
+
+  // a képességek hiánya nem akadályozza a többi adat megjelenését
+  fetch('data/kepessegek.json').then((r) => (r.ok ? r.json() : { leolvasasok: [] })).then((d) => {
+    d.leolvasasok.slice().sort((a, b) => time(a.datum) - time(b.datum)).forEach((s) => skills.set(s.nev, s));
+  }).catch(() => { /* nincs képességadat */ });
 
   // offline működés; új kiadásnál egyszer magától újratölt
   if ('serviceWorker' in navigator) {
