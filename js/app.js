@@ -152,6 +152,19 @@
       + '<p class="skey"><span class="bar"><b style="width:100%"></b></span> most (1–20)' + (up + down ? ' <i></i> korábbi érték' : '') + '</p>' + groups + '</section>';
   }
 
+  // ---------- összefoglaló sor ----------
+  // Csak mért adat: a képességpont nem váltható át CA-ra, ezért egymás mellett állnak, nem összeadva.
+  const MONTHS = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'];
+  function summary(r) {
+    const signed = (n) => (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n);
+    const b = r.base.date;
+    const since = (time(r.date) - time(b) > 330 * DAY ? b.slice(0, 4) + '. ' : '') + MONTHS[b.slice(5, 7) - 1] + ' óta';
+    const parts = ['<b>CA ' + r.ca + '</b>' + (r.isNew ? '' : ' (' + signed(r.delta) + ' ' + since + ')'), r.pa > r.ca ? 'PA-ig még <b>' + (r.pa - r.ca) + '</b>' : 'elérte a PA-t'];
+    const s = skills.get(r.name);
+    if (s) parts.push('képességek összesen <b>' + signed(Object.values(s.kepessegek).flat().reduce((a, x) => a + x[2], 0)) + '</b> (Minden idők)');
+    return '<p class="summary">' + parts.map((p) => '<span>' + p + '</span>').join(' · ') + '</p>';
+  }
+
   // ---------- játékoslap ----------
   const sheet = $('#sheet');
   function open(name) {
@@ -160,7 +173,7 @@
     const tile = (k, label, d) => '<div class="card tile"><div class="k"><span class="key s-' + k + '"></span>' + label + '</div><div class="v">' + r[k] + '</div>' + (r.isNew ? '' : change(d)) + '</div>';
     const table = h.map((q, i) => { const p = h[i - 1]; return '<tr><td>' + day(q.date) + '</td><td>' + TEAMS[q.team] + '</td><td>' + q.age + '</td><td>' + q.ca + (p ? change(q.ca - p.ca) : '') + '</td><td>' + q.pa + (p ? change(q.pa - p.pa) : '') + '</td></tr>'; }).reverse().join('');
     sheet.innerHTML = '<div class="dhead"><div><h2 id="pname">' + esc(name) + '</h2><div class="meta"><span class="gpos">' + esc(r.pos) + '</span>' + r.age + ' éves · ' + TEAMS[r.team] + '</div></div><button type="button" class="close" aria-label="Bezárás"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>'
-      + '<div class="tiles">' + tile('ca', 'CA · jelenlegi', r.delta) + tile('pa', 'PA · lehetséges', r.dpa) + '</div>'
+      + '<div class="tiles">' + tile('ca', 'CA · jelenlegi', r.delta) + tile('pa', 'PA · lehetséges', r.dpa) + '</div>' + summary(r)
       + (r.isNew ? '' : '<p class="period">Változás: ' + day(r.base.date) + ' → ' + day(r.date) + '</p>')
       + '<div class="card"><h3>Fejlődés</h3><div class="chart">' + c.svg + '<div class="tip" hidden></div></div>'
       + (multi ? '' : '<p class="hint">Eddig egy mérés van. A következő után itt vonal mutatja a változást.</p>') + '</div>'

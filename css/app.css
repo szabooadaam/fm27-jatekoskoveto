@@ -193,6 +193,9 @@ dialog[open] { animation: up 0.3s var(--ease); }
 .hist td { font-size: 13.5px; text-align: right; padding: 8px 0; border-top: 1px solid var(--line); }
 .hist th:first-child, .hist td:first-child { text-align: left; }
 .hist .d { font-size: 12px; margin-left: 3px; }
+.summary { font-size: 15px; line-height: 1.5; color: var(--fg2); margin: 10px 2px; }
+.summary b { color: var(--fg); font-weight: 600; }
+.summary span { white-space: nowrap; }
 .hint { font-size: 13px; line-height: 1.45; color: var(--fg2); margin-top: 8px; }
 
 /* ---------- képességek ---------- */
