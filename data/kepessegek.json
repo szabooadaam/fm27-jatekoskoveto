@@ -6,49 +6,49 @@
       "kepessegek": {
         "Kapusképességek": [
           ["Egy az egy ellen", 15, 1],
-          ["Reflexek", 15, 0],
           ["Kapu előtti terület uralása", 13, 0],
+          ["Kidobás", 12, 2],
           ["Kifutás", 13, 0],
+          ["Kirúgás", 11, 0],
           ["Kommunikáció", 13, 0],
           ["Labdabiztosság", 13, 0],
-          ["Súlypontemelkedés", 13, 0],
-          ["Kidobás", 12, 2],
-          ["Öklözés", 12, 0],
-          ["Kirúgás", 11, 0],
           ["Labdakezelés", 11, 0],
+          ["Öklözés", 12, 0],
           ["Passz", 11, 1],
+          ["Reflexek", 15, 0],
+          ["Súlypontemelkedés", 13, 0],
           ["Szeszélyesség", 7, 0]
         ],
         "Technikai": [
-          ["Technika", 11, 0],
           ["Büntetőrúgás", 5, 0],
-          ["Szabadrúgások", 4, -2]
+          ["Szabadrúgások", 4, -2],
+          ["Technika", 11, 0]
         ],
         "Mentális": [
-          ["Eltökéltség", 17, 0],
-          ["Bátorság", 13, 0],
-          ["Döntések", 13, 0],
-          ["Helyezkedés", 13, 0],
-          ["Koncentráció", 13, 0],
-          ["Megérzés", 13, 1],
           ["Aggresszió", 12, 0],
+          ["Bátorság", 13, 0],
           ["Csapatmunka", 12, 0],
+          ["Döntések", 13, 0],
+          ["Eltökéltség", 17, 0],
+          ["Helyezkedés", 13, 0],
           ["Higgadtság", 12, 0],
+          ["Koncentráció", 13, 0],
           ["Labda nélküli helyezkedés", 12, 0],
-          ["Munkabírás", 12, 0],
-          ["Vezetői készség", 10, 0],
+          ["Megérzés", 13, 1],
           ["Meglátás", 7, 1],
-          ["Ösztön", 5, 0]
+          ["Munkabírás", 12, 0],
+          ["Ösztön", 5, 0],
+          ["Vezetői készség", 10, 0]
         ],
         "Fizikai": [
-          ["Mozgékonyság", 14, -1],
-          ["Ugrásmagasság", 14, 0],
-          ["Természetes erőnlét", 13, 0],
+          ["Állóképesség", 10, 0],
           ["Egyensúly", 12, 0],
           ["Erő", 12, 0],
+          ["Gyorsaság", 9, 0],
           ["Gyorsulás", 12, 0],
-          ["Állóképesség", 10, 0],
-          ["Gyorsaság", 9, 0]
+          ["Mozgékonyság", 14, -1],
+          ["Természetes erőnlét", 13, 0],
+          ["Ugrásmagasság", 14, 0]
         ]
       }
     }

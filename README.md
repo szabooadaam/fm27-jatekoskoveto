@@ -26,5 +26,6 @@ ezért mindig ugyanúgy kell írni; csapatváltáskor is megmarad az előzménye
 
 A `data/kepessegek.json` tárolja játékosonként a leolvasott képességeket, csoportokra bontva.
 Egy sor: képesség, mostani érték (1–20), változás a játék „Minden idők” beállítása szerint.
+A sorok sorrendje mindig a játék Fejlődés → Tulajdonságok képernyőjét követi, az app nem rendezi át őket.
 
 Ellenőrzés feltöltés előtt: `python forras/ellenorzes.py`
