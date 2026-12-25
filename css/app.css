@@ -195,7 +195,7 @@ dialog[open] { animation: up 0.3s var(--ease); }
 .hist .d { font-size: 12px; margin-left: 3px; }
 .summary { font-size: 15px; line-height: 1.5; color: var(--fg2); margin: 10px 2px; }
 .summary b { color: var(--fg); font-weight: 600; }
-.summary span { white-space: nowrap; }
+.summary span { display: inline-block; }
 .hint { font-size: 13px; line-height: 1.45; color: var(--fg2); margin-top: 8px; }
 
 /* ---------- képességek ---------- */

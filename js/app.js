@@ -165,7 +165,7 @@
     const since = (time(r.date) - time(b) > 330 * DAY ? b.slice(0, 4) + '. ' : '') + MONTHS[b.slice(5, 7) - 1] + ' óta';
     const parts = ['<b>CA ' + r.ca + '</b>' + (r.isNew ? '' : ' (' + signed(r.delta) + ' ' + since + ')'), r.pa > r.ca ? 'PA-ig még <b>' + (r.pa - r.ca) + '</b>' : 'elérte a PA-t'];
     const s = skills.get(r.name);
-    if (s && tracked(s)) parts.push('képességek összesen <b>' + signed(Object.values(s.kepessegek).flat().reduce((a, x) => a + x[2], 0)) + '</b> (' + esc(span(s)) + ')');
+    if (s && tracked(s)) parts.push('képességek összesen <b>' + signed(Object.values(s.kepessegek).flat().reduce((a, x) => a + x[2], 0)) + '</b> (' + esc(span(s)) + (s.datum === r.date ? '' : ', leolvasva: ' + day(s.datum)) + ')');
     return '<p class="summary">' + parts.map((p) => '<span>' + p + '</span>').join(' · ') + '</p>';
   }
 
