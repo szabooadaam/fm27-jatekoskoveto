@@ -144,6 +144,7 @@ table { border-collapse: separate; border-spacing: 0; width: 100%; font-variant-
 .c-num { width: calc(42 * var(--u)); } .c-age { width: calc(37 * var(--u)); } .c-pos { width: calc(56 * var(--u)); } .c-delta { width: calc(46 * var(--u)); }
 #players td { height: 50px; padding: 4px 2px; text-align: center; font-size: calc(17 * var(--u)); background: var(--surface); border-bottom: 1px solid var(--line); }
 #players td:first-child { text-align: left; padding: 0; }
+#players td:nth-child(n+2):nth-child(-n+4) { font-size: calc(16 * var(--u)); }   /* CA, PA, kor */
 #players tbody tr { cursor: pointer; }
 #players tbody tr:hover td { background: var(--surface2); }
 #players tbody tr:first-child td:first-child { border-top-left-radius: 14px; }
