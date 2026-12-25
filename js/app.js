@@ -27,13 +27,13 @@
   try { const s = JSON.parse(store.get('sort')); if (s && COLS.some((c) => c[0] === s.key) && Math.abs(s.dir) === 1) sort = s; } catch (e) { /* alapértelmezett */ }
 
   // ---------- sorok ----------
-  // a változás mindig a játékos előző méréséhez képest értendő
+  // a változás a teljes fejlődés: a játékos legelső méréséhez képest értendő
   function rows() {
     // a Talents-lista nem készül minden méréshez, ilyenkor a legutóbbi látszik
     let at = M.length - 1; if (team === 'talents') while (at > 0 && !M[at].csapatok.talents) at--;
     return (M[at].csapatok[team] || []).map(([name]) => {
       const h = hist.get(name).filter((r) => r.i <= at);
-      const now = h[h.length - 1]; const isNew = h.length < 2; const base = isNew ? now : h[h.length - 2];
+      const now = h[h.length - 1]; const isNew = h.length < 2; const base = h[0];
       return { name, ...now, base, isNew, delta: isNew ? null : now.ca - base.ca, dpa: isNew ? null : now.pa - base.pa };
     });
   }
