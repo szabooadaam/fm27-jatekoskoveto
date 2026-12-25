@@ -7,7 +7,9 @@
     set(k, v) { try { localStorage.setItem('jatekoskoveto.' + k, v); } catch (e) { /* privát mód */ } },
   };
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
-  const TEAMS = { debrecen: 'Debrecen', debrecen2: 'Debrecen II', u19: 'U19' };
+  const TEAMS = { debrecen: 'Debrecen', debrecen2: 'Debrecen II', u19: 'U19', talents: 'Hungarian Talents' };
+  // a Talents fülön a klub neve áll a csapat helyén
+  const teamName = (r) => (r.team === 'talents' ? r.club : TEAMS[r.team]);
   const COLS = [
     ['name', 'Név', '', 1], ['ca', 'CA', 'c-num', -1], ['pa', 'PA', 'c-num', -1],
     ['age', 'Kor', 'c-age', 1], ['pos', 'Poszt', 'c-pos', 1], ['delta', 'CA ±', 'c-delta', -1],
@@ -18,7 +20,7 @@
   const dec = (n) => n.toFixed(1).replace('.', ',');
 
   let M = [];                 // mérések időrendben
-  const hist = new Map();     // név -> [{ i, date, team, ca, pa, age, pos }]
+  const hist = new Map();     // név -> [{ i, date, team, ca, pa, age, pos, club? }]
   const skills = new Map();   // név -> a legfrissebb képesség-leolvasás
   let team = store.get('team') in TEAMS ? store.get('team') : 'debrecen';
   let period = ['fel', 'ev', 'mind', 'egyeni'].includes(store.get('period')) ? store.get('period') : 'fel';
@@ -40,7 +42,9 @@
 
   function rows() {
     const [a, b] = bounds();
-    return (M[b].csapatok[team] || []).map(([name]) => {
+    // a Talents-lista nem készül minden méréshez, ilyenkor a legutóbbi látszik
+    let at = b; if (team === 'talents') while (at > 0 && !M[at].csapatok.talents) at--;
+    return (M[at].csapatok[team] || []).map(([name]) => {
       const h = hist.get(name).filter((r) => r.i >= a && r.i <= b);
       const now = h[h.length - 1]; const base = h[0];
       return { name, ...now, base, isNew: h.length < 2, delta: h.length < 2 ? null : now.ca - base.ca, dpa: h.length < 2 ? null : now.pa - base.pa };
@@ -88,7 +92,7 @@
       const on = sort.key === k;
       return '<th scope="col" class="' + cls + '"' + (on ? ' aria-sort="' + (sort.dir > 0 ? 'ascending' : 'descending') + '"' : '') + '><button type="button" data-sort="' + k + '">' + label + (on ? '<span aria-hidden="true">' + (sort.dir > 0 ? '▲' : '▼') + '</span>' : '') + '</button></th>';
     }).join('');
-    const tr = list.map((r) => '<tr data-name="' + esc(r.name) + '"><td><button type="button" class="pname">' + esc(r.name) + '</button></td><td class="ca">' + r.ca + '</td><td>' + r.pa + (multi && r.dpa ? change(r.dpa, 'small') : '') + '</td><td>' + r.age + '</td><td class="pos">' + esc(r.pos) + '</td>' + (multi ? '<td>' + change(r.delta) + '</td>' : '') + '</tr>').join('');
+    const tr = list.map((r) => '<tr data-name="' + esc(r.name) + '"><td><button type="button" class="pname">' + esc(r.name) + (team === 'talents' && r.club ? '<small>' + esc(r.club) + '</small>' : '') + '</button></td><td class="ca">' + r.ca + '</td><td>' + r.pa + (multi && r.dpa ? change(r.dpa, 'small') : '') + '</td><td>' + r.age + '</td><td class="pos">' + esc(r.pos) + '</td>' + (multi ? '<td>' + change(r.delta) + '</td>' : '') + '</tr>').join('');
     $('#list').innerHTML = list.length ? '<table id="players"><thead><tr>' + th + '</tr></thead><tbody>' + tr + '</tbody></table>' : '<p class="msg">Ehhez a csapathoz ebben a mérésben nincs adat.</p>';
 
     $$('#tabbar button').forEach((x) => { if (x.dataset.go === team) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
@@ -166,7 +170,7 @@
     const parts = ['<b>CA ' + r.ca + '</b>' + (r.isNew ? '' : ' (' + signed(r.delta) + ' ' + since + ')'), r.pa > r.ca ? 'PA-ig még <b>' + (r.pa - r.ca) + '</b>' : 'elérte a PA-t'];
     const s = skills.get(r.name);
     if (s && tracked(s)) parts.push('képességek összesen <b>' + signed(Object.values(s.kepessegek).flat().reduce((a, x) => a + x[2], 0)) + '</b> (' + esc(span(s)) + (s.datum === r.date ? '' : ', leolvasva: ' + day(s.datum)) + ')');
-    return '<p class="summary">' + parts.map((p) => '<span>' + p + '</span>').join(' · ') + '</p>';
+    return '<p class="psum">' + parts.map((p) => '<span>' + p + '</span>').join(' · ') + '</p>';
   }
 
   // ---------- játékoslap ----------
@@ -175,8 +179,8 @@
     const r = rows().find((q) => q.name === name); if (!r) return;
     const h = hist.get(name); const c = chart(h); const multi = h.length > 1;
     const tile = (k, label, d) => '<div class="card tile"><div class="k"><span class="key s-' + k + '"></span>' + label + '</div><div class="v">' + r[k] + '</div>' + (r.isNew ? '' : change(d)) + '</div>';
-    const table = h.map((q, i) => { const p = h[i - 1]; return '<tr><td>' + day(q.date) + '</td><td>' + TEAMS[q.team] + '</td><td>' + q.age + '</td><td>' + q.ca + (p ? change(q.ca - p.ca) : '') + '</td><td>' + q.pa + (p ? change(q.pa - p.pa) : '') + '</td></tr>'; }).reverse().join('');
-    sheet.innerHTML = '<div class="dhead"><div><h2 id="pname">' + esc(name) + '</h2><div class="meta"><span class="gpos">' + esc(r.pos) + '</span>' + r.age + ' éves · ' + TEAMS[r.team] + '</div></div><button type="button" class="close" aria-label="Bezárás"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>'
+    const table = h.map((q, i) => { const p = h[i - 1]; return '<tr><td>' + day(q.date) + '</td><td>' + esc(teamName(q)) + '</td><td>' + q.age + '</td><td>' + q.ca + (p ? change(q.ca - p.ca) : '') + '</td><td>' + q.pa + (p ? change(q.pa - p.pa) : '') + '</td></tr>'; }).reverse().join('');
+    sheet.innerHTML = '<div class="dhead"><div><h2 id="pname">' + esc(name) + '</h2><div class="meta"><span class="gpos">' + esc(r.pos) + '</span>' + r.age + ' éves · ' + esc(teamName(r)) + '</div></div><button type="button" class="close" aria-label="Bezárás"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>'
       + '<div class="tiles">' + tile('ca', 'CA · jelenlegi', r.delta) + tile('pa', 'PA · lehetséges', r.dpa) + '</div>' + summary(r)
       + (r.isNew ? '' : '<p class="period">Változás: ' + day(r.base.date) + ' → ' + day(r.date) + '</p>')
       + '<div class="card"><h3>Fejlődés</h3><div class="chart">' + c.svg + '<div class="tip" hidden></div></div>'
@@ -221,9 +225,11 @@
   // ---------- indulás ----------
   fetch('data/meresek.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
     M = d.meresek.slice().sort((a, b) => time(a.datum) - time(b.datum));
-    M.forEach((m, i) => Object.keys(TEAMS).forEach((t) => (m.csapatok[t] || []).forEach(([name, ca, pa, age, pos]) => {
+    M.forEach((m, i) => Object.keys(TEAMS).forEach((t) => (m.csapatok[t] || []).forEach(([name, ca, pa, age, pos, club]) => {
       if (!hist.has(name)) hist.set(name, []);
-      hist.get(name).push({ i, date: m.datum, team: t, ca, pa, age, pos });
+      const last = hist.get(name)[hist.get(name).length - 1];
+      if (last && last.i === i) { last.club = club; return; }   // debreceni játékos a Talents-listán is: egy mérés, egy pont
+      hist.get(name).push({ i, date: m.datum, team: t, ca, pa, age, pos, club });
     })));
     to = M.length - 1; from = 0;
     const opt = (i) => '<option value="' + i + '">' + day(M[i].datum) + '</option>';

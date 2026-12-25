@@ -8,12 +8,19 @@ napok = [m['datum'] for m in adat['meresek']]
 assert len(napok) == len(set(napok)), 'Két mérésnek azonos a dátuma'
 for m in adat['meresek']:
     date.fromisoformat(m['datum'])
-    nevek = set()
-    for csapat, jatekosok in m['csapatok'].items():
-        assert csapat in ('debrecen', 'debrecen2', 'u19'), f'Ismeretlen csapat: {csapat}'
-        for nev, ca, pa, kor, poszt in jatekosok:
-            assert nev not in nevek, f'{m["datum"]}: kétszer szerepel: {nev}'
-            nevek.add(nev)
+    nevek = {}
+    for csapat, jatekosok in sorted(m['csapatok'].items(), key=lambda x: x[0] == 'talents'):
+        assert csapat in ('debrecen', 'debrecen2', 'u19', 'talents'), f'Ismeretlen csapat: {csapat}'
+        sajat = set()
+        for nev, ca, pa, kor, poszt, *klub in jatekosok:
+            assert nev not in sajat, f'{m["datum"]}: kétszer szerepel: {nev}'
+            sajat.add(nev)
+            if csapat == 'talents':
+                assert len(klub) == 1 and klub[0], f'{m["datum"]}: hiányzó klub: {nev}'
+                assert nev not in nevek or nevek[nev] == (ca, pa, kor), f'{m["datum"]}: eltér a csapatánál megadottól (vagy névrokon): {nev}'
+            else:
+                assert not klub and nev not in nevek, f'{m["datum"]}: hibás sor vagy két csapatban szerepel: {nev}'
+                nevek[nev] = (ca, pa, kor)
             assert 0 < ca <= pa <= 200, f'{m["datum"]}: hibás CA/PA: {nev}'
             assert 13 < kor < 50 and poszt, f'{m["datum"]}: hibás kor vagy poszt: {nev}'
         atlag = sum(j[3] for j in jatekosok) / max(1, len(jatekosok))

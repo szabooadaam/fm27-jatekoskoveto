@@ -22,6 +22,9 @@ A `data/meresek.json` fájl `meresek` listájába kerül egy új elem, a régiek
 A sorrend: név, CA, PA, kor, poszt. A dátum a játékbeli nap. A játékost a neve köti össze a mérések között,
 ezért mindig ugyanúgy kell írni; csapatváltáskor is megmarad az előzménye.
 
+A Hungarian Talents fül a `talents` lista: ugyanez a sor, a végén hatodik elemként a klubbal. Debreceni játékos itt is
+szerepelhet, de a CA, a PA és a kor egyezzen a csapatánál megadottal. Ha egy mérésből kimarad, a legutóbbi lista látszik.
+
 ## Képességek
 
 A `data/kepessegek.json` tárolja játékosonként a leolvasott képességeket, csoportokra bontva.
