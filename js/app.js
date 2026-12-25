@@ -77,9 +77,7 @@
 
   // ---------- grafikon ----------
   function chart(h) {
-    // a feliratok a telefon szövegméretével nőnek (lásd --u az app.css-ben), a margók velük
-    const f = Math.max(16, Math.min(parseFloat(getComputedStyle(document.documentElement).fontSize) || 17, 28)) / 17;
-    const W = 340; const H = 160 + 50 * f; const L = 30 * f; const R = 62 * f; const T = 18 * f; const B = 28 * f;
+    const W = 340; const H = 210; const L = 30; const R = 62; const T = 18; const B = 28;
     let lo = Math.floor((Math.min(...h.map((r) => r.ca)) - 4) / 10) * 10;
     let hi = Math.ceil((Math.max(...h.map((r) => r.pa)) + 4) / 10) * 10;
     lo = Math.max(0, lo); hi = Math.min(200, hi);
@@ -89,7 +87,7 @@
     const x = (r) => (t1 === t0 ? (L + W - R) / 2 : L + 8 + (time(r.date) - t0) / (t1 - t0) * (W - R - L - 8));
     const y = (v) => T + (hi - v) / (hi - lo) * (H - T - B);
     let s = '';
-    for (let v = lo; v <= hi; v += step) s += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text x="' + (L - 6) + '" y="' + (y(v) + 4 * f) + '" text-anchor="end">' + v + '</text>';
+    for (let v = lo; v <= hi; v += step) s += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + v + '</text>';
     s += '<line class="cross" y1="' + T + '" y2="' + (H - B) + '" visibility="hidden"/>';
     ['pa', 'ca'].forEach((k) => {
       s += '<g class="s-' + k + '"><path d="' + h.map((r, i) => (i ? 'L' : 'M') + x(r).toFixed(1) + ' ' + y(r[k]).toFixed(1)).join('') + '"/>';
@@ -97,8 +95,8 @@
       s += '</g>';
     });
     const e = h[h.length - 1]; let yp = y(e.pa); let yc = y(e.ca);
-    if (yc - yp < 15 * f) { const m = (yc + yp) / 2; yp = m - 7.5 * f; yc = m + 7.5 * f; }   // a két felirat ne érjen össze
-    s += '<text class="end" x="' + (x(e) + 10) + '" y="' + (yp + 4 * f) + '">PA ' + e.pa + '</text><text class="end" x="' + (x(e) + 10) + '" y="' + (yc + 4 * f) + '">CA ' + e.ca + '</text>';
+    if (yc - yp < 15) { const m = (yc + yp) / 2; yp = m - 7.5; yc = m + 7.5; }   // a két felirat ne érjen össze
+    s += '<text class="end" x="' + (x(e) + 10) + '" y="' + (yp + 4) + '">PA ' + e.pa + '</text><text class="end" x="' + (x(e) + 10) + '" y="' + (yc + 4) + '">CA ' + e.ca + '</text>';
     const month = (d) => d.slice(0, 7).replace('-', '.') + '.';
     if (h.length === 1) s += '<text x="' + x(e) + '" y="' + (H - 8) + '" text-anchor="middle">' + month(e.date) + '</text>';
     else s += '<text x="' + L + '" y="' + (H - 8) + '">' + month(h[0].date) + '</text><text x="' + x(e) + '" y="' + (H - 8) + '" text-anchor="middle">' + month(e.date) + '</text>';
