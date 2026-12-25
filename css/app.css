@@ -127,13 +127,9 @@ svg { display: block; }
   :root { --top: calc(env(safe-area-inset-top, 0px) + 24px); }
 }
 .app { display: flex; flex-direction: column; }
-.head { flex: none; padding: var(--top) 16px 0; }
-.summary { font-size: max(11px, calc(13 * var(--u))); line-height: 1.45; color: var(--fg2); font-variant-numeric: tabular-nums; }
+.head { flex: none; padding: var(--top) 16px 4px; }
 .seg { margin: 12px 0 8px; }
 .seg button:disabled { opacity: 0.5; cursor: default; }
-.range { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin-bottom: 8px; }
-.range select { font: 600 clamp(16px, calc(17 * var(--u)), 21px)/1 var(--font); color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; height: 40px; padding: 0 8px; width: 100%; min-width: 0; }
-.period { font-size: max(11px, calc(12.5 * var(--u))); line-height: 1.4; color: var(--fg2); margin-bottom: 10px; }
 
 /* ---------- táblázat ---------- */
 .list { container-type: inline-size; flex: 1; min-height: 0; padding: 0 16px 100px; }

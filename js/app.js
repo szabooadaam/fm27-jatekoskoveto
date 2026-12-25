@@ -23,31 +23,18 @@
   const hist = new Map();     // név -> [{ i, date, team, ca, pa, age, pos, club? }]
   const skills = new Map();   // név -> a legfrissebb képesség-leolvasás
   let team = store.get('team') in TEAMS ? store.get('team') : 'debrecen';
-  let period = ['fel', 'ev', 'mind', 'egyeni'].includes(store.get('period')) ? store.get('period') : 'fel';
-  let from = 0; let to = 0;   // az egyéni időszak mérései
   let sort = { key: 'ca', dir: -1 };
   try { const s = JSON.parse(store.get('sort')); if (s && COLS.some((c) => c[0] === s.key) && Math.abs(s.dir) === 1) sort = s; } catch (e) { /* alapértelmezett */ }
 
-  // ---------- időszak ----------
-  // Fél évnél és egy évnél az a mérés az alap, amelyik a legközelebb van a kívánt naphoz.
-  function bounds() {
-    const last = M.length - 1;
-    if (period === 'egyeni') return [from, to];
-    if (period === 'mind' || last < 1) return [0, last];
-    const target = time(M[last].datum) - (period === 'fel' ? 182.5 : 365) * DAY;
-    let best = 0;
-    for (let i = 1; i < last; i++) if (Math.abs(time(M[i].datum) - target) < Math.abs(time(M[best].datum) - target)) best = i;
-    return [best, last];
-  }
-
+  // ---------- sorok ----------
+  // a változás mindig a játékos előző méréséhez képest értendő
   function rows() {
-    const [a, b] = bounds();
     // a Talents-lista nem készül minden méréshez, ilyenkor a legutóbbi látszik
-    let at = b; if (team === 'talents') while (at > 0 && !M[at].csapatok.talents) at--;
+    let at = M.length - 1; if (team === 'talents') while (at > 0 && !M[at].csapatok.talents) at--;
     return (M[at].csapatok[team] || []).map(([name]) => {
-      const h = hist.get(name).filter((r) => r.i >= a && r.i <= b);
-      const now = h[h.length - 1]; const base = h[0];
-      return { name, ...now, base, isNew: h.length < 2, delta: h.length < 2 ? null : now.ca - base.ca, dpa: h.length < 2 ? null : now.pa - base.pa };
+      const h = hist.get(name).filter((r) => r.i <= at);
+      const now = h[h.length - 1]; const isNew = h.length < 2; const base = isNew ? now : h[h.length - 2];
+      return { name, ...now, base, isNew, delta: isNew ? null : now.ca - base.ca, dpa: isNew ? null : now.pa - base.pa };
     });
   }
 
@@ -72,21 +59,10 @@
 
   // ---------- lista ----------
   function render() {
-    const [a, b] = bounds(); const multi = M.length > 1;
+    const multi = M.length > 1;
     if (!multi && sort.key === 'delta') sort = { key: 'ca', dir: -1 };
     const list = rows().sort(compare);
-    const avg = (k) => (list.length ? dec(list.reduce((s, r) => s + r[k], 0) / list.length) : '–');
     $('#title').textContent = TEAMS[team];
-    $('#summary').textContent = list.length + ' játékos · kor ' + avg('age') + ' · CA ' + avg('ca') + ' · PA ' + avg('pa') + ' (átlag)';
-
-    const keys = ['fel', 'ev', 'mind', 'egyeni'];
-    $$('#period button').forEach((x) => { x.disabled = !multi; x.setAttribute('aria-pressed', String(x.dataset.p === period)); });
-    $('#period .seg-thumb').style.transform = 'translateX(' + keys.indexOf(period) * 100 + '%)';
-    $('#range').hidden = !multi || period !== 'egyeni';
-    $('#periodText').textContent = multi
-      ? 'Változás: ' + day(M[a].datum) + ' → ' + day(M[b].datum)
-      : 'Első mérés: ' + day(M[0].datum) + ' A változás a következő méréstől látszik.';
-
     const cols = COLS.filter((c) => multi || c[0] !== 'delta');
     const th = cols.map(([k, label, cls]) => {
       const on = sort.key === k;
@@ -157,7 +133,7 @@
     const groups = Object.entries(s.kepessegek).map(([g, l]) => '<div class="card skills' + (l.some((x) => x[2]) ? '' : ' same') + '"><div class="shead"><h3>' + esc(g) + '</h3><span>átlag ' + dec(l.reduce((a, x) => a + x[1], 0) / l.length) + '</span></div><ul>'
       + l.map(([n, v, d]) => '<li' + (d ? '' : ' class="same"') + '><span>' + esc(n) + '</span><span class="bar" aria-hidden="true"><b style="width:' + v * 5 + '%"></b>' + (d ? '<i style="left:' + (v - d) * 5 + '%"></i>' : '') + '</span><span class="sv">' + v + '</span><span class="sd">' + (d ? change(d) : '') + '</span></li>').join('') + '</ul></div>').join('');
     return '<section id="skills" aria-label="Képességek"><div class="shead top"><h3>Képességek</h3><span>' + (up ? '<span class="d up">▲ ' + up + '</span> ' : '') + (down ? '<span class="d down">▼ ' + down + '</span> ' : '') + (!tracked(s) ? 'mostani értékek' : up + down ? all.length + '-ból változott' : 'nincs változás') + '</span></div>'
-      + '<p class="hint">Leolvasva: ' + day(s.datum) + (tracked(s) ? ' A változás a játék „' + esc(span(s)) + '” adata, nem a fenti időszaké.' : ' A játék nála még nem mutat fejlődési adatot, ezért a változás nem ismert.') + '</p>'
+      + '<p class="hint">Leolvasva: ' + day(s.datum) + (tracked(s) ? ' A változás a játék „' + esc(span(s)) + '” adata, nem a mérések közötti változás.' : ' A játék nála még nem mutat fejlődési adatot, ezért a változás nem ismert.') + '</p>'
       + (up + down ? '<div class="seg" role="group" aria-label="Képességek szűrése" style="--n:2"><span class="seg-thumb"></span><button type="button" data-skill="all" aria-pressed="true">Mind</button><button type="button" data-skill="changed" aria-pressed="false">Csak a változók</button></div>' : '')
       + '<p class="skey"><span class="bar"><b style="width:100%"></b></span> most (1–20)' + (up + down ? ' <i></i> korábbi érték' : '') + '</p>' + groups + '</section>';
   }
@@ -184,7 +160,6 @@
     const table = h.map((q, i) => { const p = h[i - 1]; return '<tr><td>' + day(q.date) + '</td><td>' + esc(teamName(q)) + '</td><td>' + q.age + '</td><td>' + q.ca + (p ? change(q.ca - p.ca) : '') + '</td><td>' + q.pa + (p ? change(q.pa - p.pa) : '') + '</td></tr>'; }).reverse().join('');
     sheet.innerHTML = '<div class="dhead"><div><h2 id="pname">' + esc(name) + '</h2><div class="meta"><span class="gpos">' + esc(r.pos) + '</span>' + r.age + ' éves · ' + esc(teamName(r)) + '</div></div><button type="button" class="close" aria-label="Bezárás"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>'
       + '<div class="tiles">' + tile('ca', 'CA · jelenlegi', r.delta) + tile('pa', 'PA · lehetséges', r.dpa) + '</div>' + summary(r)
-      + (r.isNew ? '' : '<p class="period">Változás: ' + day(r.base.date) + ' → ' + day(r.date) + '</p>')
       + '<div class="card"><h3>Fejlődés</h3><div class="chart">' + c.svg + '<div class="tip" hidden></div></div>'
       + (multi ? '' : '<p class="hint">Eddig egy mérés van. A következő után itt vonal mutatja a változást.</p>') + '</div>'
       + skillCards(name)
@@ -216,14 +191,6 @@
     const b = e.target.closest('button[data-go]'); if (!b || !M.length) return;
     team = b.dataset.go; store.set('team', team); render(); $('#list').scrollTop = 0;
   });
-  $('#period').addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-p]'); if (!b || !M.length) return;
-    period = b.dataset.p; store.set('period', period); render();
-  });
-  $('#from').addEventListener('change', (e) => { from = Number(e.target.value); if (from >= to) to = from + 1; syncRange(); render(); });
-  $('#to').addEventListener('change', (e) => { to = Number(e.target.value); if (to <= from) from = to - 1; syncRange(); render(); });
-  function syncRange() { $('#from').value = from; $('#to').value = to; }
-
   // ---------- indulás ----------
   fetch('data/meresek.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
     M = d.meresek.slice().sort((a, b) => time(a.datum) - time(b.datum));
@@ -233,11 +200,7 @@
       if (last && last.i === i) { last.club = club; return; }   // debreceni játékos a Talents-listán is: egy mérés, egy pont
       hist.get(name).push({ i, date: m.datum, team: t, ca, pa, age, pos, club });
     })));
-    to = M.length - 1; from = 0;
-    const opt = (i) => '<option value="' + i + '">' + day(M[i].datum) + '</option>';
-    $('#from').innerHTML = M.slice(0, -1).map((m, i) => opt(i)).join('');
-    $('#to').innerHTML = M.slice(1).map((m, i) => opt(i + 1)).join('');
-    syncRange(); render();
+    render();
   }).catch(() => { $('#list').innerHTML = '<p class="msg">Az adatok nem töltődtek be. Kapcsold be a netet, és nyisd meg újra az appot.</p>'; });
 
   // a képességek hiánya nem akadályozza a többi adat megjelenését
