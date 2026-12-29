@@ -32,4 +32,15 @@ Egy sor: képesség, mostani érték (1–20), változás a játék „Minden id
 hogy a játék még nem mutat fejlődést; ilyenkor a változás `null`.
 A sorok sorrendje mindig a játék Fejlődés → Tulajdonságok képernyőjét követi, az app nem rendezi át őket.
 
+## Személyiség
+
+A `data/szemelyisegek.json` minden leolvasáshoz egy új elemet kap, a régiek maradnak:
+
+```json
+{ "datum": "2030-12-01", "jatekosok": { "Név": "Határozott" } }
+```
+
+A szöveg a játékos Áttekintés oldaláról való, betűre pontosan. Ha két egymás utáni leolvasás eltér, az app magától
+jelzi: a játékoslapon a régi és az új személyiséggel, a jobb felső harangnál pedig a még nem látott változások számával.
+
 Ellenőrzés feltöltés előtt: `python forras/ellenorzes.py`

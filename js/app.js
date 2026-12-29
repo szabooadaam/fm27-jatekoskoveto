@@ -22,16 +22,18 @@
   let M = [];                 // mérések időrendben
   const hist = new Map();     // név -> [{ i, date, team, ca, pa, age, pos, club? }]
   const skills = new Map();   // név -> a legfrissebb képesség-leolvasás
+  const persona = new Map();  // név -> [{ date, v }] személyiség-leolvasások időrendben
   let team = store.get('team') in TEAMS ? store.get('team') : 'debrecen';
   let sort = { key: 'ca', dir: -1 };
   try { const s = JSON.parse(store.get('sort')); if (s && COLS.some((c) => c[0] === s.key) && Math.abs(s.dir) === 1) sort = s; } catch (e) { /* alapértelmezett */ }
 
   // ---------- sorok ----------
   // a változás a teljes fejlődés: a játékos legelső méréséhez képest értendő
-  function rows() {
+  function rows(t) {
+    const which = t || team;
     // a Talents-lista nem készül minden méréshez, ilyenkor a legutóbbi látszik
-    let at = M.length - 1; if (team === 'talents') while (at > 0 && !M[at].csapatok.talents) at--;
-    return (M[at].csapatok[team] || []).map(([name]) => {
+    let at = M.length - 1; if (which === 'talents') while (at > 0 && !M[at].csapatok.talents) at--;
+    return (M[at].csapatok[which] || []).map(([name]) => {
       const h = hist.get(name).filter((r) => r.i <= at);
       const now = h[h.length - 1]; const isNew = h.length < 2; const base = h[0];
       return { name, ...now, base, isNew, delta: isNew ? null : now.ca - base.ca, dpa: isNew ? null : now.pa - base.pa };
@@ -177,10 +179,50 @@
     const groups = Object.entries(s.kepessegek).map(([g, l]) => '<div class="card skills' + (l.some((x) => x[2]) ? '' : ' same') + '"><div class="shead"><h3>' + esc(g) + '</h3><span>átlag ' + dec(l.reduce((a, x) => a + x[1], 0) / l.length) + '</span></div><ul>'
       + l.map(([n, v, d]) => '<li' + (d ? '' : ' class="same"') + '><span>' + esc(n) + '</span><span class="bar" aria-hidden="true"><b style="width:' + v * 5 + '%"></b>' + (d ? '<i style="left:' + (v - d) * 5 + '%"></i>' : '') + '</span><span class="sv">' + v + '</span><span class="sd">' + (d ? change(d) : '') + '</span></li>').join('') + '</ul></div>').join('');
     return '<section id="skills" aria-label="Képességek"><div class="shead top"><h3>Képességek</h3><span>' + (up ? '<span class="d up">▲ ' + up + '</span> ' : '') + (down ? '<span class="d down">▼ ' + down + '</span> ' : '') + (!tracked(s) ? 'mostani értékek' : up + down ? all.length + '-ból változott' : 'nincs változás') + '</span></div>'
-      + '<p class="hint">Leolvasva: ' + day(s.datum) + (tracked(s) ? ' A változás a játék „' + esc(span(s)) + '” adata, nem a mérések közötti változás.' : ' A játék nála még nem mutat fejlődési adatot, ezért a változás nem ismert.') + '</p>'
+      + '<p class="hint">Leolvasva: ' + day(s.datum) + (tracked(s) ? ' A változás a játék „' + esc(span(s)) + '” adata, nem a mérések közötti változás.' : ' A játék nála most nem mutat fejlődési adatot, ezért a változás nem ismert.') + '</p>'
       + (up + down ? '<div class="seg" role="group" aria-label="Képességek szűrése" style="--n:2"><span class="seg-thumb"></span><button type="button" data-skill="all" aria-pressed="true">Mind</button><button type="button" data-skill="changed" aria-pressed="false">Csak a változók</button></div>' : '')
       + '<p class="skey"><span class="bar"><b style="width:100%"></b></span> most (1–20)' + (up + down ? ' <i></i> korábbi érték' : '') + '</p>' + groups + '</section>';
   }
+
+  // ---------- személyiség ----------
+  // Változás: két egymás utáni leolvasás között más a személyiség; az első leolvasás a kiindulás.
+  const swaps = (name) => (persona.get(name) || []).map((q, i, l) => (i && q.v !== l[i - 1].v ? { name, date: q.date, from: l[i - 1].v, to: q.v, prev: l[i - 1].date } : null)).filter(Boolean).reverse();
+  const swapText = (s) => '<span class="swap"><span class="was">' + esc(s.from) + '</span> → <b>' + esc(s.to) + '</b></span>';
+  function personaCard(name) {
+    const l = persona.get(name); if (!l) return '';
+    const now = l[l.length - 1]; const ch = swaps(name);
+    return '<div class="card persona"><div class="shead"><h3>Személyiség</h3><span>leolvasva: ' + day(now.date) + '</span></div><p class="pv">' + esc(now.v) + '</p>'
+      + (ch.length ? '<ul aria-label="Személyiségváltozások">' + ch.map((s) => '<li>' + swapText(s) + '<span class="when">' + day(s.prev) + ' és ' + day(s.date) + ' között változott</span></li>').join('') + '</ul>' : '') + '</div>';
+  }
+
+  // ---------- harang: személyiségváltozások ----------
+  const news = $('#news');
+  const key = (s) => s.date + '|' + s.name + '|' + s.to;
+  const allSwaps = () => Array.from(persona.keys()).flatMap(swaps).sort((a, b) => time(b.date) - time(a.date) || a.name.localeCompare(b.name, 'hu'));
+  function seen() { try { const l = JSON.parse(store.get('latott')); return new Set(Array.isArray(l) ? l : []); } catch (e) { return new Set(); } }
+  function badge() {
+    const s = seen(); const n = allSwaps().filter((x) => !s.has(key(x))).length;
+    $('#badge').hidden = !n; $('#badge').textContent = n > 99 ? '99+' : n;
+    $('#bell').setAttribute('aria-label', 'Személyiségváltozások' + (n ? ', ' + n + ' új' : ''));
+  }
+  const homeTeam = (name) => (M.length ? [team].concat(Object.keys(TEAMS)).find((t) => rows(t).some((r) => r.name === name)) : undefined);
+  function openNews() {
+    const l = allSwaps(); const s = seen(); const dates = Array.from(new Set(l.map((x) => x.date)));
+    const item = (x) => {
+      const inner = '<strong>' + esc(x.name) + '</strong>' + (s.has(key(x)) ? '' : '<span class="new">új</span>') + swapText(x);
+      return '<li>' + (homeTeam(x.name) ? '<button type="button" class="item" data-open="' + esc(x.name) + '">' + inner + '</button>' : '<div class="item">' + inner + '</div>') + '</li>';
+    };
+    news.innerHTML = '<div class="dhead"><h2 id="ntitle">Személyiségváltozások</h2><button type="button" class="close" aria-label="Bezárás"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>'
+      + (l.length ? dates.map((d) => '<h3>' + day(d) + '</h3><ul>' + l.filter((x) => x.date === d).map(item).join('') + '</ul>').join('') : '<p class="msg">Még nincs személyiségváltozás. Ha egy frissítés után valakinek más lesz a személyisége, itt jelenik meg.</p>');
+    news.showModal(); news.scrollTop = 0;
+    store.set('latott', JSON.stringify(l.map(key))); badge();
+  }
+  $('#bell').addEventListener('click', openNews);
+  news.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-open]');
+    if (b || e.target === news || e.target.closest('.close')) news.close();
+    if (b) open(b.dataset.open, homeTeam(b.dataset.open));
+  });
 
   // ---------- összefoglaló sor ----------
   // Csak mért adat: a képességpont nem váltható át CA-ra, ezért egymás mellett állnak, nem összeadva.
@@ -197,13 +239,13 @@
 
   // ---------- játékoslap ----------
   const sheet = $('#sheet');
-  function open(name) {
-    const r = rows().find((q) => q.name === name); if (!r) return;
+  function open(name, t) {
+    const r = rows(t).find((q) => q.name === name); if (!r) return;
     const h = hist.get(name); const c = chart(h); const p = pace(h); const multi = h.length > 1;
     const tile = (k, label, d) => '<div class="card tile"><div class="k"><span class="key s-' + k + '"></span>' + label + '</div><div class="v">' + r[k] + '</div>' + (r.isNew ? '' : change(d)) + '</div>';
     const table = h.map((q, i) => { const p = h[i - 1]; return '<tr><td>' + day(q.date) + '</td><td>' + esc(teamName(q)) + '</td><td>' + q.age + '</td><td>' + q.ca + (p ? change(q.ca - p.ca) : '') + '</td><td>' + q.pa + (p ? change(q.pa - p.pa) : '') + '</td></tr>'; }).reverse().join('');
     sheet.innerHTML = '<div class="dhead"><div><h2 id="pname">' + esc(name) + '</h2><div class="meta"><span class="gpos">' + esc(r.pos) + '</span>' + r.age + ' éves · ' + esc(teamName(r)) + '</div></div><button type="button" class="close" aria-label="Bezárás"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>'
-      + '<div class="tiles">' + tile('ca', 'CA · jelenlegi', r.delta) + tile('pa', 'PA · lehetséges', r.dpa) + '</div>' + summary(r)
+      + '<div class="tiles">' + tile('ca', 'CA · jelenlegi', r.delta) + tile('pa', 'PA · lehetséges', r.dpa) + '</div>' + summary(r) + personaCard(name)
       + (p ? p.html : '')
       + '<div class="card"><h3>Fejlődés</h3><div class="chart" id="growth">' + c.svg + '<div class="tip" hidden></div></div>'
       + (multi ? '' : '<p class="hint">Eddig egy mérés van. A következő után itt vonal mutatja a változást.</p>') + '</div>'
@@ -253,6 +295,14 @@
     d.leolvasasok.slice().sort((a, b) => time(a.datum) - time(b.datum)).forEach((s) => skills.set(s.nev, s));
   }).catch(() => { /* nincs képességadat */ });
 
+  fetch('data/szemelyisegek.json').then((r) => (r.ok ? r.json() : { leolvasasok: [] })).then((d) => {
+    d.leolvasasok.slice().sort((a, b) => time(a.datum) - time(b.datum)).forEach((s) => Object.entries(s.jatekosok).forEach(([name, v]) => {
+      if (!persona.has(name)) persona.set(name, []);
+      persona.get(name).push({ date: s.datum, v });
+    }));
+    badge();
+  }).catch(() => { /* nincs személyiségadat */ });
+
   // offline működés; új kiadásnál egyszer magától újratölt
   if ('serviceWorker' in navigator) {
     const had = !!navigator.serviceWorker.controller; let done = false;
@@ -262,7 +312,7 @@
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
         reg.update().catch(() => { /* nincs net */ });
-        if (Date.now() - hiddenAt > 10 * 60 * 1000 && !sheet.open) location.reload();   // friss adat hosszabb szünet után
+        if (Date.now() - hiddenAt > 10 * 60 * 1000 && !$('dialog[open]')) location.reload();   // friss adat hosszabb szünet után
       });
     }).catch(() => { /* offline mód nélkül is működik */ });
   }
