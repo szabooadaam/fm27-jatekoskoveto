@@ -203,6 +203,13 @@ dialog[open] { animation: up 0.3s var(--ease); }
 .psum span { display: inline-block; }
 .hint { font-size: 13px; line-height: 1.45; color: var(--fg2); margin-top: 8px; }
 
+/* ---------- a fejlődés üteme ---------- */
+.pace { margin-bottom: 10px; }
+.pace .shead { margin-bottom: 8px; }
+.pace .shead b { color: var(--fg); font-weight: 600; }
+.chart .area { fill: var(--c); fill-opacity: 0.14; stroke: none; }
+.chart .rate { font-size: 12px; font-weight: 600; fill: var(--fg); }
+
 /* ---------- képességek ---------- */
 #skills { margin: 18px 0 10px; }
 .shead { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--fg2); }

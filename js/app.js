@@ -118,6 +118,52 @@
     box.addEventListener('pointerleave', hide); box.addEventListener('pointercancel', hide);
   }
 
+  // ---------- a fejlődés üteme ----------
+  // Mini idővonal: minél meredekebb a CA-görbe, annál gyorsabb a fejlődés; alatta a havi átlag mérésről mérésre.
+  const perMonth = (n) => (Math.abs(n) < 0.05 ? '0' : (n > 0 ? '+' : '−') + dec(Math.abs(n)));
+  function pace(h) {
+    if (h.length < 2) return null;
+    const seg = h.slice(1).map((r, i) => { const m = (time(r.date) - time(h[i].date)) / DAY / 30.44; return { m, v: (r.ca - h[i].ca) / m }; });
+    const now = seg[seg.length - 1]; const prev = seg[seg.length - 2];
+    let word = '';
+    if (now.v < 0) word = 'csökken';
+    else if (prev) {
+      // a CA egész szám: csak a kerekítésnél nagyobb eltérés számít gyorsulásnak vagy lassulásnak
+      const noise = 0.5 / now.m + 0.5 / prev.m; const d = now.v - prev.v;
+      word = d > noise ? 'gyorsul' : d < -noise ? 'lassul' : now.v === 0 && prev.v === 0 ? 'nem változik' : 'egyenletes';
+    }
+    const W = 340; const H = 108; const L = 8; const R = 40; const T = 12; const B = 60;
+    const cas = h.map((r) => r.ca); const mid = (Math.max(...cas) + Math.min(...cas)) / 2;
+    const range = Math.max(8, Math.max(...cas) - Math.min(...cas));   // egy-két pont ne tűnjön ugrásnak
+    const t0 = time(h[0].date); const t1 = time(h[h.length - 1].date);
+    const x = (r) => L + (time(r.date) - t0) / (t1 - t0) * (W - R - L);
+    const y = (r) => (T + B) / 2 - (r.ca - mid) / range * (B - T);
+    // monoton görbe: simán megy át a méréseken, de nem lő túl rajtuk
+    const k = seg.map((s, i) => (y(h[i + 1]) - y(h[i])) / (x(h[i + 1]) - x(h[i])));
+    const g = h.map((r, i) => (i === 0 ? k[0] : i === h.length - 1 ? k[i - 1] : k[i - 1] * k[i] <= 0 ? 0 : 2 * k[i - 1] * k[i] / (k[i - 1] + k[i])));
+    const n = (v) => v.toFixed(1);
+    let d = 'M' + n(x(h[0])) + ' ' + n(y(h[0]));
+    for (let i = 0; i < k.length; i++) {
+      const dx = (x(h[i + 1]) - x(h[i])) / 3;
+      d += 'C' + [x(h[i]) + dx, y(h[i]) + g[i] * dx, x(h[i + 1]) - dx, y(h[i + 1]) - g[i + 1] * dx, x(h[i + 1]), y(h[i + 1])].map(n).join(' ');
+    }
+    const e = h[h.length - 1]; const base = B + 8;
+    let s = '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + base + '" y2="' + base + '"/>';
+    h.forEach((r) => { s += '<line class="grid" x1="' + n(x(r)) + '" x2="' + n(x(r)) + '" y1="' + n(y(r)) + '" y2="' + (base + 20) + '"/>'; });
+    s += '<line class="cross" y1="' + (T - 6) + '" y2="' + base + '" visibility="hidden"/>';
+    s += '<g class="s-ca"><path class="area" d="' + d + 'L' + n(x(e)) + ' ' + base + 'L' + n(x(h[0])) + ' ' + base + 'Z"/><path d="' + d + '"/>';
+    h.forEach((r) => { s += '<circle cx="' + n(x(r)) + '" cy="' + n(y(r)) + '" r="4.5"/>'; });
+    s += '</g><text class="end" x="' + (x(e) + 9) + '" y="' + n(y(e) + 4) + '">' + e.ca + '</text>';
+    seg.forEach((q, i) => {
+      const w = x(h[i + 1]) - x(h[i]);
+      if (w >= 30) s += '<text class="rate" x="' + n(x(h[i]) + w / 2) + '" y="' + (base + 15) + '" text-anchor="middle">' + perMonth(q.v) + '</text>';
+    });
+    const month = (q) => q.slice(0, 7).replace('-', '.') + '.';
+    s += '<text x="' + L + '" y="' + (H - 4) + '">' + month(h[0].date) + '</text><text x="' + (W - R) + '" y="' + (H - 4) + '" text-anchor="end">' + month(e.date) + '</text>';
+    const label = (word ? word + ' · ' : '') + 'most ' + perMonth(now.v) + ' CA/hó';
+    return { x, W, html: '<div class="card pace"><div class="shead"><h3>A fejlődés üteme</h3><span>' + (word ? '<b>' + word + '</b> · ' : '') + 'most ' + perMonth(now.v) + ' CA/hó</span></div><div class="chart" id="pace"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="A fejlődés üteme: ' + label + '">' + s + '</svg><div class="tip" hidden></div></div><p class="hint">Minél meredekebb a görbe, annál gyorsabb a fejlődés. A számok a havi átlagos CA-változást mutatják két mérés között.</p></div>' };
+  }
+
   // ---------- képességek ----------
   // A sáv a mostani érték (1–20), a vonás a korábbi; a változást a játék adja, alapból „Minden idők”,
   // az újabb játékosoknál az adatfájl idoszak mezője szerint (pl. „12 hónappal ezelőtt”).
@@ -153,17 +199,18 @@
   const sheet = $('#sheet');
   function open(name) {
     const r = rows().find((q) => q.name === name); if (!r) return;
-    const h = hist.get(name); const c = chart(h); const multi = h.length > 1;
+    const h = hist.get(name); const c = chart(h); const p = pace(h); const multi = h.length > 1;
     const tile = (k, label, d) => '<div class="card tile"><div class="k"><span class="key s-' + k + '"></span>' + label + '</div><div class="v">' + r[k] + '</div>' + (r.isNew ? '' : change(d)) + '</div>';
     const table = h.map((q, i) => { const p = h[i - 1]; return '<tr><td>' + day(q.date) + '</td><td>' + esc(teamName(q)) + '</td><td>' + q.age + '</td><td>' + q.ca + (p ? change(q.ca - p.ca) : '') + '</td><td>' + q.pa + (p ? change(q.pa - p.pa) : '') + '</td></tr>'; }).reverse().join('');
     sheet.innerHTML = '<div class="dhead"><div><h2 id="pname">' + esc(name) + '</h2><div class="meta"><span class="gpos">' + esc(r.pos) + '</span>' + r.age + ' éves · ' + esc(teamName(r)) + '</div></div><button type="button" class="close" aria-label="Bezárás"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>'
       + '<div class="tiles">' + tile('ca', 'CA · jelenlegi', r.delta) + tile('pa', 'PA · lehetséges', r.dpa) + '</div>' + summary(r)
-      + '<div class="card"><h3>Fejlődés</h3><div class="chart">' + c.svg + '<div class="tip" hidden></div></div>'
+      + (p ? p.html : '')
+      + '<div class="card"><h3>Fejlődés</h3><div class="chart" id="growth">' + c.svg + '<div class="tip" hidden></div></div>'
       + (multi ? '' : '<p class="hint">Eddig egy mérés van. A következő után itt vonal mutatja a változást.</p>') + '</div>'
       + skillCards(name)
       + '<div class="card hist"><h3>Mérések</h3><table><thead><tr><th scope="col">Dátum</th><th scope="col">Csapat</th><th scope="col">Kor</th><th scope="col">CA</th><th scope="col">PA</th></tr></thead><tbody>' + table + '</tbody></table></div>';
     sheet.showModal(); sheet.scrollTop = 0;
-    bindChart($('.chart', sheet), h, c);
+    bindChart($('#growth'), h, c); if (p) bindChart($('#pace'), h, p);
   }
   sheet.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-skill]'); if (!b) return;
