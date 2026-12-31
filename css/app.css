@@ -91,7 +91,7 @@ svg { display: block; }
 .tabbar {
   --bar-ease: cubic-bezier(0.25, 1.25, 0.4, 1);
   position: absolute; left: 14px; right: 14px; bottom: var(--bar-bottom); height: 56px; border-radius: 28px; padding: 4px; z-index: 10;
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
   background: var(--bar-bg);
   -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%);
   box-shadow: inset 0 1px 0 var(--bar-edge), inset 0 0 0 0.5px var(--bar-border), var(--bar-shadow);
@@ -109,7 +109,7 @@ svg { display: block; }
   display: block; font-size: 10.5px; line-height: 12px; max-height: 12px; font-weight: 600; letter-spacing: 0; white-space: nowrap;
   transition: opacity 0.22s ease 0.08s, max-height 0.45s var(--bar-ease), transform 0.45s var(--bar-ease);
 }
-.lens { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 4); border-radius: 24px; background: var(--bar-pill); box-shadow: var(--bar-pill-edge); transition: transform 0.5s var(--spring), border-radius 0.5s var(--bar-ease); }
+.lens { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 24px; background: var(--bar-pill); box-shadow: var(--bar-pill-edge); transition: transform 0.5s var(--spring), border-radius 0.5s var(--bar-ease); }
 .tabbar.compact { height: 44px; left: 52px; right: 52px; border-radius: 22px; bottom: calc(var(--bar-bottom) + 4px); }
 .tabbar.compact button { gap: 0; }
 .tabbar.compact svg { width: 21px; height: 21px; }
@@ -235,13 +235,34 @@ dialog[open] { animation: up 0.3s var(--ease); }
 .shead h3 { color: var(--fg); margin: 0; }
 .shead.top h3 { font: 700 22px/1.1 var(--display); text-transform: uppercase; }
 #skills .hint { margin-top: 4px; }
-.skey { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--fg2); margin: 0 2px 10px; }
-.skey .bar { width: 18px; } .skey i { width: 2px; height: 12px; background: var(--fg); margin-left: 10px; }
 .skills { margin-bottom: 10px; }
 .skills ul { list-style: none; margin: 8px 0 0; padding: 0; }
-.skills li { display: grid; grid-template-columns: minmax(0, 1fr) 84px 22px 34px; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.skills li { border-top: 1px solid var(--line); }
+.srow { display: grid; grid-template-columns: minmax(0, 1fr) 64px 22px 34px; align-items: center; gap: 8px; width: 100%; min-height: 34px; padding: 4px 0; text-align: left; font-size: 14px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+button.srow { min-height: 38px; }
+.spark { width: 64px; height: 18px; overflow: visible; }
+.spark path { fill: none; stroke: var(--fg2); stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.spark.up path { stroke: var(--accent); } .spark.down path { stroke: var(--oop); }
+.steps { padding: 0 0 9px; font-size: 13px; line-height: 1.5; color: var(--fg2); font-variant-numeric: tabular-nums; }
 .bar { position: relative; display: block; height: 6px; border-radius: 3px; background: var(--surface2); }
 .bar b { position: absolute; left: 0; top: 0; height: 6px; border-radius: 3px; background: var(--accent); }
-.bar i { position: absolute; top: -3px; width: 2px; height: 12px; margin-left: -1px; background: var(--fg); }
 .sv { text-align: right; font-weight: 700; } .sd { text-align: right; }
 #skills.only .same { display: none; }
+
+/* ---------- adatok, idény, rejtett tulajdonságok ---------- */
+.facts, .grow { margin-bottom: 10px; }
+.facts h3 { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
+.cells { display: flex; gap: 6px; margin: 0; }
+.cells div { flex: 1 1 auto; min-width: 0; }
+.cells dt { font-size: 12px; color: var(--fg2); white-space: nowrap; }
+.cells dd { margin: 2px 0 0; font-size: 15px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.facts h3 + .cells { margin-top: 8px; }
+.hint b { color: var(--fg); font-weight: 600; }
+.hid { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; }
+.hid li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.hid li:nth-child(-n+2) { border-top: 0; }
+.hid b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.hist summary { font-size: 14px; font-weight: 600; min-height: 28px; line-height: 28px; cursor: pointer; }
+.hist[open] summary { margin-bottom: 8px; }
+.ndate, .none { margin: 6px 2px 0; font-size: 13.5px; color: var(--fg2); }
+#news .hint { margin: 10px 2px 0; }

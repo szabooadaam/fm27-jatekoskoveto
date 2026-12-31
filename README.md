@@ -1,6 +1,6 @@
 # Debrecen Játékoskövető
 
-A Debrecen, a Debrecen II és az U19 játékosainak CA- és PA-fejlődése egy Football Manager 27-mentésben.
+A Debrecen és az U19 játékosainak, valamint a magyar tehetségeknek a fejlődése egy Football Manager 27-mentésben.
 Telefonra tehető, net nélkül is működő webapp: **https://szabooadaam.github.io/fm27-jatekoskoveto/**
 
 Nem hivatalos rajongói projekt, nem áll kapcsolatban a Sports Interactive-val vagy a SEGA-val.
@@ -13,34 +13,22 @@ Nem hivatalos rajongói projekt, nem áll kapcsolatban a Sports Interactive-val 
 
 ## Új mérés
 
-A `data/meresek.json` fájl `meresek` listájába kerül egy új elem, a régiek maradnak:
+1. Mentsd el a játékot, és nyisd meg az FM27 Scoutot (vagy válts rá vissza), hogy beolvassa a friss mentést.
+2. `python forras/scout.py` – a Scout adatbázisából (csak olvasva) új mérést készít.
+3. Ha kiírja, hogy egy személyiség nem egyértelmű vagy megváltozott, azt a játékban kell ellenőrizni.
 
-```json
-{ "datum": "2030-09-14", "csapatok": { "debrecen": [["Név", 128, 135, 32, "GK"]], "debrecen2": [], "u19": [] } }
-```
+Amit ír:
 
-A sorrend: név, CA, PA, kor, poszt. A dátum a játékbeli nap. A játékost a neve köti össze a mérések között,
-ezért mindig ugyanúgy kell írni; csapatváltáskor is megmarad az előzménye.
+- `data/meresek.json` – mérésenként új elem, a régiek maradnak. Egy sor: név, CA, PA, kor, poszt. A játékost a neve köti össze
+  a mérések között. A régi mérések `debrecen2` listáját az app a Debrecen fülhöz számolja.
+- `talents` lista (Tehetségek fül): minden legfeljebb 24 éves, legalább 120-as PA-jú magyar férfi játékos, a végén a klubbal.
+- `data/scout.json` – a legfrissebb állás részletei: képességek havi előzménnyel (1–100-as skálán, `[kezdőérték, hónapindex,
+  új érték, …]`), rejtett tulajdonságok, érték és heti fizetés euróban, szerződés, kölcsön, idei tétmeccsek
+  (`[meccs, perc, gól, gólpassz, átlag]`). A havi előzményt a játék csak a saját csapat játékosairól tárolja.
+- `data/szemelyisegek.json` – mérésenként új elem. A mentésben a felirat nincs benne, a szkript a rejtett számokból számolja;
+  a szabályokat a 2030.09.01-én a játékból leolvasott feliratokhoz igazítottuk.
 
-A Hungarian Talents fül a `talents` lista: ugyanez a sor, a végén hatodik elemként a klubbal. Debreceni játékos itt is
-szerepelhet, de a CA, a PA és a kor egyezzen a csapatánál megadottal. Ha egy mérésből kimarad, a legutóbbi lista látszik.
-
-## Képességek
-
-A `data/kepessegek.json` tárolja játékosonként a leolvasott képességeket, csoportokra bontva.
-Egy sor: képesség, mostani érték (1–20), változás a játék „Minden idők” beállítása szerint. Ha a játék más időszakot mutat, azt a játékos `idoszak` mezője tárolja (pl. „12 hónappal ezelőtt”). A „nincs” érték azt jelenti,
-hogy a játék még nem mutat fejlődést; ilyenkor a változás `null`.
-A sorok sorrendje mindig a játék Fejlődés → Tulajdonságok képernyőjét követi, az app nem rendezi át őket.
-
-## Személyiség
-
-A `data/szemelyisegek.json` minden leolvasáshoz egy új elemet kap, a régiek maradnak:
-
-```json
-{ "datum": "2030-12-01", "jatekosok": { "Név": "Határozott" } }
-```
-
-A szöveg a játékos Áttekintés oldaláról való, betűre pontosan. Ha két egymás utáni leolvasás eltér, az app magától
-jelzi: a játékoslapon a régi és az új személyiséggel, a jobb felső harangnál pedig a még nem látott változások számával.
+A harang két dolgot jelez: ha valakinek más lett a személyisége, és ha valaki kiugróan fejlődik (legalább 3 hónapos
+összevetésben havi 1,1 CA vagy több, legalább 110-es PA mellett).
 
 Ellenőrzés feltöltés előtt: `python forras/ellenorzes.py`

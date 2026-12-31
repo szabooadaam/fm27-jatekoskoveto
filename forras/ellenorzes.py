@@ -25,20 +25,21 @@ for m in adat['meresek']:
             assert 13 < kor < 50 and poszt, f'{m["datum"]}: hibás kor vagy poszt: {nev}'
         atlag = sum(j[3] for j in jatekosok) / max(1, len(jatekosok))
         print(m['datum'], csapat, len(jatekosok), 'játékos, átlagkor', round(atlag, 1))
-kep = json.loads((pathlib.Path(__file__).parent.parent / 'data' / 'kepessegek.json').read_text(encoding='utf-8'))
 ismert = {j[0] for m in adat['meresek'] for cs in m['csapatok'].values() for j in cs}
-for s in kep['leolvasasok']:
-    date.fromisoformat(s['datum'])
-    assert s['nev'] in ismert, f'Ismeretlen játékos: {s["nev"]}'
-    assert s.get('idoszak', 'Minden idők') in ('Minden idők', '12 hónappal ezelőtt', '6 hónappal ezelőtt', 'nincs'), f'{s["nev"]}: ismeretlen időszak'
-    sorok = [x for cs in s['kepessegek'].values() for x in cs]
-    assert len({x[0] for x in sorok}) == len(sorok), f'{s["nev"]}: ismétlődő képesség'
-    for n, ertek, valtozas in sorok:   # a játék 0-ról induló értéket is mutathat (pl. 2, +2)
-        if s.get('idoszak') == 'nincs':
-            assert valtozas is None, f'{s["nev"]}: ismeretlen változásnál null kell: {n}'
-            valtozas = 0
-        assert 1 <= ertek <= 20 and 0 <= ertek - valtozas <= 20, f'{s["nev"]}: hibás érték: {n}'
-    print(s['datum'], s['nev'], len(sorok), 'képesség')
+scout = json.loads((pathlib.Path(__file__).parent.parent / 'data' / 'scout.json').read_text(encoding='utf-8'))
+utolso = max(adat['meresek'], key=lambda m: m['datum'])
+assert scout['datum'] == utolso['datum'], 'A scout.json nem a legutóbbi méréshez tartozik'
+mostani = {j[0]: j for cs in utolso['csapatok'].values() for j in cs}
+assert set(scout['jatekosok']) == set(mostani), 'A scout.json játékosai eltérnek a legutóbbi méréstől'
+for nev, d in scout['jatekosok'].items():
+    assert len(d['kep']) == (38 if mostani[nev][4] == 'GK' else 36), f'{nev}: hiányzó képesség'
+    assert len(d['rejtett']) == len(scout['rejtett']) and all(1 <= x <= 20 for x in d['rejtett']), f'{nev}: hibás rejtett tulajdonság'
+    for k, sor in d['kep'].items():
+        assert len(sor) % 2 == 1 and all(1 <= x <= 100 for x in [sor[0]] + sor[2::2]), f'{nev}: hibás előzmény: {k}'
+        assert sor[1::2] == sorted(set(sor[1::2])) and all(1 <= x <= d['honap'] for x in sor[1::2]), f'{nev}: hibás hónap: {k}'
+for nev, _, pa, kor, *_ in utolso['csapatok']['talents']:
+    assert pa >= 120 and kor <= 24, f'{nev}: nem fér a Tehetségek közé'
+print(scout['datum'], len(scout['jatekosok']), 'játékos részletes adata')
 szem = json.loads((pathlib.Path(__file__).parent.parent / 'data' / 'szemelyisegek.json').read_text(encoding='utf-8'))
 napok = [s['datum'] for s in szem['leolvasasok']]
 assert len(set(napok)) == len(napok), 'Két személyiség-leolvasás ugyanazzal a dátummal'
