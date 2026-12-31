@@ -23,7 +23,7 @@
   const hist = new Map();     // név -> [{ i, date, team, ca, pa, age, pos, club? }]
   let scout = null;           // a legfrissebb mentés részletes adatai (data/scout.json)
   const persona = new Map();  // név -> [{ date, v }] személyiség-leolvasások időrendben
-  let team = store.get('team') in TEAMS ? store.get('team') : 'debrecen';
+  let team = 'home';          // az app mindig a Kezdőlapon indul
   let sort = { key: 'ca', dir: -1 };
   try { const s = JSON.parse(store.get('sort')); if (s && COLS.some((c) => c[0] === s.key) && Math.abs(s.dir) === 1) sort = s; } catch (e) { /* alapértelmezett */ }
 
@@ -64,6 +64,9 @@
   const loan = (name) => info(name).kolcson;
   const under = (r) => { const k = team === 'talents' ? r.club : loan(r.name) ? 'kölcsönben: ' + loan(r.name)[0] : ''; return k ? '<small>' + esc(k) + '</small>' : ''; };
   function render() {
+    $$('#tabbar button').forEach((x) => { if (x.dataset.go === team) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
+    $('#lens').style.transform = 'translateX(' + ['home'].concat(Object.keys(TEAMS)).indexOf(team) * 100 + '%)';
+    if (team === 'home') { home(); return; }
     const multi = M.length > 1;
     if (!multi && sort.key === 'delta') sort = { key: 'ca', dir: -1 };
     const list = rows().sort(compare);
@@ -75,9 +78,55 @@
     }).join('');
     const tr = list.map((r) => '<tr data-name="' + esc(r.name) + '"><td><button type="button" class="pname">' + esc(r.name) + under(r) + '</button></td><td class="ca">' + r.ca + '</td><td>' + r.pa + (multi && r.dpa ? change(r.dpa, 'small') : '') + '</td><td>' + r.age + '</td><td class="pos">' + esc(r.pos) + '</td>' + (multi ? '<td>' + change(r.delta) + '</td>' : '') + '</tr>').join('');
     $('#list').innerHTML = list.length ? '<table id="players"><thead><tr>' + th + '</tr></thead><tbody>' + tr + '</tbody></table>' : '<p class="msg">Ehhez a csapathoz ebben a mérésben nincs adat.</p>';
+  }
 
-    $$('#tabbar button').forEach((x) => { if (x.dataset.go === team) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
-    $('#lens').style.transform = 'translateX(' + Object.keys(TEAMS).indexOf(team) * 100 + '%)';
+  // ---------- kezdőlap ----------
+  function home() {
+    $('#title').textContent = 'Kezdőlap';
+    const first = rows('debrecen'); const u19 = rows('u19'); const club = first.concat(u19);
+    const own = first.filter((r) => !loan(r.name)); const now = M[M.length - 1];
+    const avg = (l, k) => l.reduce((a, r) => a + r[k], 0) / l.length;
+    const row = (name, sub, val) => '<li><button type="button" class="hrow" data-open="' + esc(name) + '"><span><b>' + esc(name) + '</b><small>' + sub + '</small></span><span class="hv">' + val + '</span></button></li>';
+    const card = (title, side, body) => '<section class="card hcard"><div class="shead"><h3>' + title + '</h3><span>' + side + '</span></div>' + body + '</section>';
+    const about = (r) => r.age + ' éves · ' + esc(r.pos) + (r.team === 'u19' ? ' · U19' : '');
+    let html = '';
+
+    const worth = own.reduce((a, r) => a + (info(r.name).ertek || 0), 0);
+    html += card('A keret', day(now.datum), cells([['Játékos', own.length], ['Átlag CA', dec(avg(own, 'ca'))], ['Átlag PA', dec(avg(own, 'pa'))], ['Átlagkor', dec(avg(own, 'age'))]].concat(worth ? [['Érték', euro(worth)]] : [])));
+
+    const up = risers().filter((x) => x.t !== 'talents').slice(0, 4);
+    if (up.length) html += card('Kiugróan fejlődnek', 'CA', '<ul>' + up.map((x) => row(x.name, about(x.now) + ' · ' + ym(x.from.date) + ' óta', x.now.ca + ' ' + change(x.d))).join('') + '</ul>');
+
+    // az idény legjobbjai: csak a Debrecen tétmeccsei, a kölcsönadottak nélkül
+    const st = club.filter((r) => info(r.name).stat && !loan(r.name)).map((r) => ({ r, s: info(r.name).stat }));
+    const top = (i, ok) => st.filter((x) => x.s[i] && ok(x)).sort((a, b) => b.s[i] - a.s[i] || a.s[1] - b.s[1])[0];
+    const best = [['Legtöbb gól', 2, (v) => v], ['Legtöbb gólpassz', 3, (v) => v], ['Legjobb átlag (legalább 10 meccs)', 4, (v) => v.toFixed(2).replace('.', ',')], ['Legtöbb perc', 1, (v) => v.toLocaleString('hu-HU')]]
+      .map(([label, i, f]) => { const x = top(i, (q) => i !== 4 || q.s[0] >= 10); return x ? row(x.r.name, label, f(x.s[i])) : ''; }).join('');
+    if (best) html += card('Az idény legjobbjai', 'tétmeccsek', '<ul>' + best + '</ul>');
+
+    const hope = club.filter((r) => r.age <= 21).sort((a, b) => b.pa - a.pa || b.ca - a.ca).slice(0, 4);
+    if (hope.length) html += card('Legnagyobb ígéretek', '21 évesig · CA / PA', '<ul>' + hope.map((r) => row(r.name, about(r), r.ca + ' / ' + r.pa)).join('') + '</ul>');
+
+    const ends = club.filter((r) => info(r.name).szerzodes && time(info(r.name).szerzodes) - time(now.datum) < 550 * DAY).sort((a, b) => time(info(a.name).szerzodes) - time(info(b.name).szerzodes) || b.ca - a.ca).slice(0, 5);
+    if (ends.length) html += card('Lejáró szerződések', 'másfél éven belül', '<ul>' + ends.map((r) => row(r.name, about(r) + ' · CA ' + r.ca, day(info(r.name).szerzodes))).join('') + '</ul>');
+
+    const f = scout && scout.klub; let line = null;
+    if (f) {
+      const h = f.honapok.map(([m, v, net, tr]) => ({ date: m + '-01', v, net, tr })); const e = h[h.length - 1];
+      const y0 = h[0]; const W = 340; const L = 8; const R = 66; const T = 12; const B = 56; const vs = h.map((q) => q.v); const lo = Math.min(...vs); const range = Math.max(1, Math.max(...vs) - lo);
+      const x = (q) => L + (time(q.date) - time(y0.date)) / (time(e.date) - time(y0.date)) * (W - R - L); const y = (q) => B - (q.v - lo) / range * (B - T);
+      const plus = (v) => '<span class="' + (v > 0 ? 'pos' : v < 0 ? 'neg' : '') + '">' + (v > 0 ? '+' : v < 0 ? '−' : '') + euro(Math.abs(v)) + '</span>';
+      // az idény júliusban kezdődik
+      const start = (+e.date.slice(5, 7) >= 7 ? e.date.slice(0, 4) : e.date.slice(0, 4) - 1) + '-07-01';
+      const season = h.filter((q) => q.date >= start); const sum = (l, k) => l.reduce((a, q) => a + q[k], 0); const use = Math.round(f.berek / f.berkeret * 100);
+      line = { h, x, W, text: (q) => euro(q.v) };
+      html += card('Pénzügyek', ym(e.date) + ' havi zárás', cells([['Egyenleg', euro(e.v)], ['Átigazolási keret', euro(f.keret)]])
+        + '<div class="chart" id="money"><svg viewBox="0 0 ' + W + ' 82" role="img" aria-label="Az egyenleg az elmúlt egy évben"><line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="62" y2="62"/><line class="cross" y1="6" y2="62" visibility="hidden"/><g class="s-ca"><path d="' + h.map((q, i) => (i ? 'L' : 'M') + x(q).toFixed(1) + ' ' + y(q).toFixed(1)).join('') + '"/><circle cx="' + x(e) + '" cy="' + y(e).toFixed(1) + '" r="4.5"/></g><text class="end" x="' + (x(e) + 9) + '" y="' + (y(e) + 4).toFixed(1) + '">' + euro(e.v) + '</text><text x="' + L + '" y="78">' + ym(y0.date) + '</text><text x="' + (W - R) + '" y="78" text-anchor="end">' + ym(e.date) + '</text></svg><div class="tip" hidden></div></div>'
+        + '<div class="wage"><p>Bérkeret kihasználva: <b>' + use + '%</b></p><span class="bar" aria-hidden="true"><b style="width:' + Math.min(100, use) + '%"></b></span><p>' + euro(f.berek) + ' / ' + euro(f.berkeret) + ' hetente</p></div>'
+        + cells([['Idei eredmény', plus(sum(season, 'net'))], ['Idei átigazolások', plus(sum(season, 'tr'))]]));
+    }
+    $('#list').innerHTML = '<div class="home">' + html + '</div>';
+    if (line) bindChart($('#money'), line.h, line);
   }
 
   // ---------- grafikon ----------
@@ -362,11 +411,12 @@
       store.set('sort', JSON.stringify(sort)); render(); $('[data-sort="' + k + '"]').focus({ preventScroll: true });
       return;
     }
+    const p = e.target.closest('[data-open]'); if (p) { open(p.dataset.open, homeTeam(p.dataset.open)); return; }
     const tr = e.target.closest('tr[data-name]'); if (tr) open(tr.dataset.name);
   });
   $('#tabbar').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-go]'); if (!b || !M.length) return;
-    team = b.dataset.go; store.set('team', team); render(); $('#list').scrollTop = 0;
+    team = b.dataset.go; render(); $('#list').scrollTop = 0;
   });
   // ---------- indulás ----------
   fetch('data/meresek.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {

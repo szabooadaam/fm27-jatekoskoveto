@@ -91,7 +91,7 @@ svg { display: block; }
 .tabbar {
   --bar-ease: cubic-bezier(0.25, 1.25, 0.4, 1);
   position: absolute; left: 14px; right: 14px; bottom: var(--bar-bottom); height: 56px; border-radius: 28px; padding: 4px; z-index: 10;
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
   background: var(--bar-bg);
   -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%);
   box-shadow: inset 0 1px 0 var(--bar-edge), inset 0 0 0 0.5px var(--bar-border), var(--bar-shadow);
@@ -109,7 +109,7 @@ svg { display: block; }
   display: block; font-size: 10.5px; line-height: 12px; max-height: 12px; font-weight: 600; letter-spacing: 0; white-space: nowrap;
   transition: opacity 0.22s ease 0.08s, max-height 0.45s var(--bar-ease), transform 0.45s var(--bar-ease);
 }
-.lens { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 24px; background: var(--bar-pill); box-shadow: var(--bar-pill-edge); transition: transform 0.5s var(--spring), border-radius 0.5s var(--bar-ease); }
+.lens { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 4); border-radius: 24px; background: var(--bar-pill); box-shadow: var(--bar-pill-edge); transition: transform 0.5s var(--spring), border-radius 0.5s var(--bar-ease); }
 .tabbar.compact { height: 44px; left: 52px; right: 52px; border-radius: 22px; bottom: calc(var(--bar-bottom) + 4px); }
 .tabbar.compact button { gap: 0; }
 .tabbar.compact svg { width: 21px; height: 21px; }
@@ -266,3 +266,18 @@ button.srow { min-height: 38px; }
 .hist[open] summary { margin-bottom: 8px; }
 .ndate, .none { margin: 6px 2px 0; font-size: 13.5px; color: var(--fg2); }
 #news .hint { margin: 10px 2px 0; }
+
+/* ---------- kezdőlap ---------- */
+.home { display: grid; gap: 10px; padding-top: 8px; }
+.home .card { min-width: 0; }
+.hcard ul { list-style: none; margin: 6px 0 -6px; padding: 0; }
+.hcard li + li { border-top: 1px solid var(--line); }
+.hcard .cells { margin-top: 10px; }
+.hrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 6px 0; text-align: left; }
+.hrow b { display: block; font-size: 14.5px; font-weight: 600; }
+.hrow small { display: block; margin-top: 1px; font-size: 12.5px; color: var(--fg2); }
+.hv { flex: none; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hcard .chart { margin-top: 8px; }
+.wage { margin-top: 10px; font-size: 13px; line-height: 1.6; color: var(--fg2); }
+.wage p b { color: var(--fg); }
+.pos { color: var(--accent); } .neg { color: var(--oop); }

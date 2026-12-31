@@ -150,8 +150,13 @@ def main():
     sz = sorted(sz + [{'datum': datum, 'jatekosok': szem}], key=lambda x: x['datum'])
     ir('szemelyisegek.json', '{\n  "leolvasasok": [\n' + ',\n'.join('    {\n      "datum": ' + J(x['datum']) + ',\n      "jatekosok": {\n' + ',\n'.join(
         '        ' + J(n) + ': ' + J(v) for n, v in x['jatekosok'].items()) + '\n      }\n    }' for x in sz) + '\n  ]\n}')
+    # pénzügyek: havi zárások, a legutóbbi 13 hónap (hónap, egyenleg, havi eredmény, átigazolási egyenleg: + bevétel, - kiadás)
+    penz = c.execute('SELECT * FROM club_finances WHERE save_id = ? AND club_uid = ? ORDER BY month DESC LIMIT 13', (sid, klub)).fetchall()[::-1]
+    e = lambda x: round((x or 0) * EURO)
+    klubadat = {'honapok': [[p['month'][:7], e(p['balance']), e(p['net']), e(-p['net_transfers'])] for p in penz],
+                'keret': e(penz[-1]['transfer_budget_remaining']), 'berkeret': e(penz[-1]['wage_budget_weekly']), 'berek': e(penz[-1]['wage_payroll_weekly'])}
     if datum == m[-1]['datum']:
-        ir('scout.json', '{\n"datum": ' + J(datum) + ',\n"rejtett": ' + J([n for _, n in REJTETT]) + ',\n"jatekosok": {\n' + ',\n'.join(
+        ir('scout.json', '{\n"datum": ' + J(datum) + ',\n"klub": ' + J(klubadat) + ',\n"rejtett": ' + J([n for _, n in REJTETT]) + ',\n"jatekosok": {\n' + ',\n'.join(
             J(n) + ': ' + json.dumps(d, ensure_ascii=False, separators=(',', ':')) for n, d in adatok.items()) + '\n}\n}')
 
     print(datum, {t: len(l) for t, l in csapat.items()}, len(elozmeny), 'havi előzmény')

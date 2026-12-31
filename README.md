@@ -28,6 +28,8 @@ Amit ír:
 - `data/szemelyisegek.json` – mérésenként új elem. A mentésben a felirat nincs benne, a szkript a rejtett számokból számolja;
   a szabályokat a 2030.09.01-én a játékból leolvasott feliratokhoz igazítottuk.
 
+A Kezdőlap a legutóbbi mérésből és a `scout.json` `klub` részéből (havi zárások, euróban) áll össze; az idény júliustól számít.
+
 A harang két dolgot jelez: ha valakinek más lett a személyisége, és ha valaki kiugróan fejlődik (legalább 3 hónapos
 összevetésben havi 1,1 CA vagy több, legalább 110-es PA mellett).
 

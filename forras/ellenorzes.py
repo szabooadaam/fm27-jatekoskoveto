@@ -39,6 +39,7 @@ for nev, d in scout['jatekosok'].items():
         assert sor[1::2] == sorted(set(sor[1::2])) and all(1 <= x <= d['honap'] for x in sor[1::2]), f'{nev}: hibás hónap: {k}'
 for nev, _, pa, kor, *_ in utolso['csapatok']['talents']:
     assert pa >= 120 and kor <= 24, f'{nev}: nem fér a Tehetségek közé'
+assert 2 <= len(scout['klub']['honapok']) <= 13 and scout['klub']['berkeret'] > 0, 'Hiányzó pénzügyi adat'
 print(scout['datum'], len(scout['jatekosok']), 'játékos részletes adata')
 szem = json.loads((pathlib.Path(__file__).parent.parent / 'data' / 'szemelyisegek.json').read_text(encoding='utf-8'))
 napok = [s['datum'] for s in szem['leolvasasok']]
