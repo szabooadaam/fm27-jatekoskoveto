@@ -415,7 +415,7 @@
     const plain = (l, body) => '<ul>' + l.map((x) => item(x, body(x))).join('') + '</ul>';
     const part = (title, l, html, none) => '<section><h3>' + title + '</h3>' + (l.length ? html : '<p class="none">' + none + '</p>') + '</section>';
     const some = flat(a).length; const n = M.length;
-    news.innerHTML = '<div class="dhead"><h2 id="ntitle">Értesítések</h2><button type="button" class="close" aria-label="Bezárás"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>'
+    news.innerHTML = '<div class="dhead"><h2 id="ntitle" tabindex="-1" autofocus>Értesítések</h2><button type="button" class="close" aria-label="Bezárás"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>'
       + (n > 1 ? '<p class="none">Friss változások: ' + day(M[n - 2].datum) + ' → ' + day(M[n - 1].datum) + '</p>' : '')
       + (some ? '<div class="nbar"><span>Törlés: húzd balra</span><button type="button" id="clear">Összes törlése</button></div>' : '')
       + part('Személyiségváltozások', a.swaps, plain(a.swaps, swapText), 'Nincs friss változás.')
@@ -488,7 +488,7 @@
     const h = hist.get(name); const c = chart(h); const p = pace(h); const k = skillCards(name); const multi = h.length > 1;
     const tile = (k, label, d) => '<div class="card tile"><div class="k"><span class="key s-' + k + '"></span>' + label + '</div><div class="v">' + r[k] + '</div>' + (r.isNew ? '' : change(d)) + '</div>';
     const table = h.map((q, i) => { const p = h[i - 1]; return '<tr><td>' + day(q.date) + '</td><td>' + esc(teamName(q)) + '</td><td>' + q.age + '</td><td>' + q.ca + (p ? change(q.ca - p.ca) : '') + '</td><td>' + q.pa + (p ? change(q.pa - p.pa) : '') + '</td></tr>'; }).reverse().join('');
-    sheet.innerHTML = '<div class="dhead"><div><h2 id="pname">' + esc(name) + '</h2><div class="meta"><span class="gpos">' + esc(r.pos) + '</span>' + r.age + ' éves · ' + esc(teamName(r)) + '</div></div>' + starBtn(name) + '<button type="button" class="close" aria-label="Bezárás"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>'
+    sheet.innerHTML = '<div class="dhead"><div><h2 id="pname" tabindex="-1" autofocus>' + esc(name) + '</h2><div class="meta"><span class="gpos">' + esc(r.pos) + '</span>' + r.age + ' éves · ' + esc(teamName(r)) + '</div></div>' + starBtn(name) + '<button type="button" class="close" aria-label="Bezárás"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>'
       + '<div class="tiles">' + tile('ca', 'CA · jelenlegi', r.delta) + tile('pa', 'PA · lehetséges', r.dpa) + '</div>' + summary(r) + personaCard(name) + infoCards(name, r.pos === 'GK') + hiddenCard(name)
       + (p ? p.html : '')
       + '<div class="card grow"><h3>Fejlődés</h3><div class="chart" id="growth">' + c.svg + '<div class="tip" hidden></div></div>'
@@ -516,7 +516,7 @@
   const favBox = $('#favs');
   $('#star').addEventListener('click', () => {
     const list = favs().filter((n) => hist.has(n)).map((name) => ({ name, ...hist.get(name)[hist.get(name).length - 1] })).sort((a, b) => b.ca - a.ca || a.name.localeCompare(b.name, 'hu'));
-    favBox.innerHTML = '<div class="dhead"><h2 id="ftitle">Kedvencek</h2><button type="button" class="close" aria-label="Bezárás"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>'
+    favBox.innerHTML = '<div class="dhead"><h2 id="ftitle" tabindex="-1" autofocus>Kedvencek</h2><button type="button" class="close" aria-label="Bezárás"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>'
       + (list.length ? '<div class="card hcard"><div class="shead"><h3>Játékosaid</h3><span>CA / PA</span></div><ul>' + list.map((r) => {
         const here = homeTeam(r.name); const h = hist.get(r.name); const prev = h[h.length - 2]; const d = here && prev ? r.ca - prev.ca : 0;
         const inner = '<span><b>' + esc(r.name) + '</b><small>' + r.age + ' éves · ' + esc(r.pos) + ' · ' + esc(teamName(r)) + (here ? '' : ' · utoljára ' + day(r.date)) + '</small></span><span class="hv">' + r.ca + (d ? ' ' + change(d) : '') + ' / ' + r.pa + '</span>';

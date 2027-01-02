@@ -303,3 +303,4 @@ button.srow { min-height: 38px; }
 .frow .hrow { flex: 1; min-width: 0; }
 .frow .star { margin-right: -10px; }
 #favs .card { margin-top: 14px; }
+.dhead h2:focus { outline: none; }   /* megnyitáskor a cím kapja a fókuszt, így egyik gomb sincs bekeretezve */
