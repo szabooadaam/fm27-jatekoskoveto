@@ -311,11 +311,12 @@
       return list.length ? { name, date: x.datum, prev: l[i - 1].datum, list } : null;
     }).filter(Boolean).reverse();
   }
+  const SEEN = new Set(['Eltökéltség', 'Vezetői készség']);   // ezek a képességek között is ott vannak
   function hiddenCard(name) {
     const p = info(name); if (!p.rejtett) return '';
-    const l = shifts(name); const since = l.length ? l[l.length - 1].prev : null;
+    const l = shifts(name).filter((x) => x.list.some((q) => !SEEN.has(q.k))); const since = l.length ? l[l.length - 1].prev : null;
     const sum = (k) => l.reduce((a, x) => a + x.list.filter((q) => q.k === k).reduce((b, q) => b + q.to - q.from, 0), 0);
-    return '<div class="card grow"><div class="shead"><h3>Rejtett tulajdonságok</h3><span>' + (since ? 'változás ' + ym(since) + ' óta' : '1–20') + '</span></div><ul class="hid">' + scout.rejtett.map((k, i) => '<li><span>' + k + '</span><span>' + (sum(k) ? change(sum(k)) + ' ' : '') + '<b>' + p.rejtett[i] + '</b></span></li>').join('') + '</ul><p class="hint">A sérülékenységnél és a durvaságnál az alacsony a jó.</p></div>';
+    return '<div class="card grow"><div class="shead"><h3>Rejtett tulajdonságok</h3><span>' + (since ? 'változás ' + ym(since) + ' óta' : '1–20') + '</span></div><ul class="hid">' + scout.rejtett.map((k, i) => (SEEN.has(k) ? '' : '<li><span>' + k + '</span><span>' + (sum(k) ? change(sum(k)) + ' ' : '') + '<b>' + p.rejtett[i] + '</b></span></li>')).join('') + '</ul><p class="hint">A sérülékenységnél, a durvaságnál és a botrányosságnál az alacsony a jó.</p></div>';
   }
 
   // ---------- személyiség ----------
@@ -323,10 +324,11 @@
   const swaps = (name) => (persona.get(name) || []).map((q, i, l) => (i && q.v !== l[i - 1].v ? { name, date: q.date, from: l[i - 1].v, to: q.v, prev: l[i - 1].date } : null)).filter(Boolean).reverse();
   const swapText = (s) => '<span class="swap"><span class="was">' + esc(s.from) + '</span> → <b>' + esc(s.to) + '</b></span>';
   function personaCard(name) {
-    const l = persona.get(name); if (!l) return '';
-    const now = l[l.length - 1]; const ch = swaps(name);
+    const l = persona.get(name);
+    if (!l) return persona.size && hist.get(name).some((q) => q.team !== 'talents') && info(name).rejtett ? '<div class="card persona"><div class="shead"><h3>Személyiség</h3></div><p class="pv">Nem egyértelmű</p><p class="hint">A rejtett értékekből nem lehet biztosan megállapítani.</p></div>' : '';
+    const now = l[l.length - 1]; const ch = swaps(name); const read = l.some((q) => q.read);
     return '<div class="card persona"><div class="shead"><h3>Személyiség</h3><span>állapot: ' + day(now.date) + '</span></div><p class="pv">' + esc(now.v) + '</p>'
-      + (ch.length ? '<ul aria-label="Személyiségváltozások">' + ch.map((s) => '<li>' + swapText(s) + '<span class="when">' + day(s.prev) + ' és ' + day(s.date) + ' között változott</span></li>').join('') + '</ul>' : '') + '</div>';
+      + (ch.length ? '<ul aria-label="Személyiségváltozások">' + ch.map((s) => '<li>' + swapText(s) + '<span class="when">' + day(s.prev) + ' és ' + day(s.date) + ' között változott</span></li>').join('') + '</ul>' : '') + (read ? '' : '<p class="hint">A rejtett értékekből számolva, a játékban nem ellenőrzött.</p>') + '</div>';
   }
 
   // ---------- harang: személyiség, rejtett tulajdonságok, kiugró fejlődők ----------
@@ -344,8 +346,10 @@
     return out.sort((a, b) => b.d - a.d || b.now.pa - a.now.pa);
   }
   const news = $('#news');
+  // a később felvett három érték külön jelölést kap, hogy egy korábban már törölt értesítés se rejtse el őket
+  const LATER = new Set(['Botrányosság', 'Eltökéltség', 'Vezetői készség']);
   // ugyanaz a fejlődő csak akkor számít újnak, ha a CA-ja azóta tovább nőtt
-  const key = (s) => (s.now ? s.name + '|CA' + s.now.ca : s.date + '|' + s.name + '|' + (s.list ? 'rejtett' : s.to));
+  const key = (s) => (s.now ? s.name + '|CA' + s.now.ca : s.date + '|' + s.name + '|' + (s.list ? 'rejtett' + s.list.filter((q) => LATER.has(q.k)).map((q) => '|' + q.k).join('') : s.to));
   const byDate = (a, b) => time(b.date) - time(a.date) || a.name.localeCompare(b.name, 'hu');
   const keys = (k) => { try { const l = JSON.parse(store.get(k)); return new Set(Array.isArray(l) ? l : []); } catch (e) { return new Set(); } };
   function alerts() {
@@ -382,7 +386,7 @@
       + (some ? '<div class="nbar"><span>Törlés: húzd balra</span><button type="button" id="clear">Összes törlése</button></div>' : '')
       + part('Személyiségváltozások', a.swaps, dated(a.swaps, swapText), 'Nincs új változás.')
       + part('Kiugróan fejlődtek', a.up, '<ul>' + a.up.map((x) => item(x, rise(x))).join('') + '</ul>', 'Nincs kiugró fejlődő.')
-      + part('Rejtett tulajdonságok', a.shifts, dated(a.shifts, shift), 'Nincs új változás.')
+      + part('Rejtett és személyiségértékek', a.shifts, dated(a.shifts, shift), 'Nincs új változás.')
       + '<p class="hint">Kiugró fejlődő: fél év alatt legalább ' + RISE + ' CA, legalább ' + RISE_PA + '-es PA mellett.</p>';
   }
   let fresh = new Set();      // a megnyitáskor még nem látott értesítések
@@ -511,7 +515,7 @@
   fetch('data/szemelyisegek.json').then((r) => (r.ok ? r.json() : { leolvasasok: [] })).then((d) => {
     d.leolvasasok.slice().sort((a, b) => time(a.datum) - time(b.datum)).forEach((s) => Object.entries(s.jatekosok).forEach(([name, v]) => {
       if (!persona.has(name)) persona.set(name, []);
-      persona.get(name).push({ date: s.datum, v });
+      persona.get(name).push({ date: s.datum, v, read: s.forras === 'játék' });
     }));
     badge();
   }).catch(() => { /* nincs személyiségadat */ });

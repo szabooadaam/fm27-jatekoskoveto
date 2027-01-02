@@ -32,7 +32,10 @@ KAPUSNAK = set(range(KAPUS)) | {18, 19, 20, 22, 23} | set(range(25, 47))
 REJTETT = [
     ('professionalism', 'Profizmus'), ('ambition', 'Ambíció'), ('consistency', 'Következetesség'), ('important_matches', 'Nagy meccsek'),
     ('pressure', 'Nyomástűrés'), ('temperament', 'Vérmérséklet'), ('loyalty', 'Hűség'), ('sportsmanship', 'Sportszerűség'),
-    ('adaptability', 'Alkalmazkodás'), ('versatility', 'Sokoldalúság'), ('injury_proneness', 'Sérülékenység'), ('dirtiness', 'Durvaság')]
+    ('adaptability', 'Alkalmazkodás'), ('versatility', 'Sokoldalúság'), ('injury_proneness', 'Sérülékenység'), ('dirtiness', 'Durvaság'),
+    ('controversy', 'Botrányosság'),
+    # ez a kettő a játékban is látszik, de a személyiséghez tartozik, ezért a változásukat itt is követjük
+    ('determination', 'Eltökéltség'), ('leadership', 'Vezetői készség')]
 
 
 def szemelyiseg(p, a):
@@ -112,6 +115,7 @@ def main():
         nev, sajat = p['name'], klub in (p['club_uid'], p['szulo'])
         assert nev not in adatok, f'Két játékosnak azonos a neve: {nev}'
         tul, nyers, szemely = (json.loads(p[k]) for k in ('attributes_json', 'raw_attributes_json', 'personality_json'))
+        assert not set(szemely) - {k for k, _ in REJTETT}, f'Nem követett személyiségérték: {set(szemely) - {k for k, _ in REJTETT}}'
         sor = [nev, p['ca'], p['pa'], p['age'], poszt(p['positions_text'])]
         if sajat: csapat['u19' if p['team_slot'] == 2 else 'debrecen'].append(sor)
         if p['nation_name'] == 'Magyarország' and p['age'] <= KOR and p['pa'] >= PA:
@@ -148,7 +152,7 @@ def main():
     for x in sorted(sz, key=lambda x: x['datum']):
         if x['datum'] < datum: elozo.update(x['jatekosok'])
     sz = sorted(sz + [{'datum': datum, 'jatekosok': szem}], key=lambda x: x['datum'])
-    ir('szemelyisegek.json', '{\n  "leolvasasok": [\n' + ',\n'.join('    {\n      "datum": ' + J(x['datum']) + ',\n      "jatekosok": {\n' + ',\n'.join(
+    ir('szemelyisegek.json', '{\n  "leolvasasok": [\n' + ',\n'.join('    {\n      "datum": ' + J(x['datum']) + (',\n      "forras": ' + J(x['forras']) if 'forras' in x else '') + ',\n      "jatekosok": {\n' + ',\n'.join(
         '        ' + J(n) + ': ' + J(v) for n, v in x['jatekosok'].items()) + '\n      }\n    }' for x in sz) + '\n  ]\n}')
     rt = (olvas('rejtett.json')['leolvasasok'] if (DATA / 'rejtett.json').exists() else [])
     rt = sorted([x for x in rt if x['datum'] != datum] + [{'datum': datum, 'jatekosok': {n: d['rejtett'] for n, d in adatok.items()}}], key=lambda x: x['datum'])
@@ -164,6 +168,15 @@ def main():
             J(n) + ': ' + json.dumps(d, ensure_ascii=False, separators=(',', ':')) for n, d in adatok.items()) + '\n}\n}')
 
     print(datum, {t: len(l) for t, l in csapat.items()}, len(elozmeny), 'havi előzmény')
+    korabbi = [x for x in rt if x['datum'] < datum]
+    valt = 0
+    for t in ('debrecen', 'u19'):
+        for n, *_ in csapat[t]:
+            a = next((x['jatekosok'][n] for x in reversed(korabbi) if n in x['jatekosok']), None)
+            l = [f'{k} {i} -> {j}' for (_, k), i, j in zip(REJTETT, a or [], adatok[n]['rejtett']) if i != j]
+            valt += len(l)
+            if l: print('  rejtett változás:', t, '|', n, '|', ', '.join(l))
+    print(' ', valt, 'rejtett változás a két saját keretben,', sum(elozo.get(n, v) != v for n, v in szem.items()), 'személyiségváltozás')
     for n, v in szem.items():
         if elozo.get(n, v) != v: print('  SZEMÉLYISÉG VÁLTOZOTT (nézd meg a játékban is):', n, elozo[n], '->', v)
     for n in kezzel: print('  személyiség nem egyértelmű, a játékból kell leolvasni:', n, '| eddig:', elozo.get(n, '-'))

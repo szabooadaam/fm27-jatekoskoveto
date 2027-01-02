@@ -66,4 +66,9 @@ for s in rej['leolvasasok']:
         lep += sum(a != b for a, b in zip(v, elozo.get(nev, v)))
         elozo[nev] = v
     print(s['datum'], len(s['jatekosok']), 'játékos rejtett értékei,', lep, 'változás')
+# a két saját keretben minden játékosnak legyen rejtett adata, és az Eltökéltség meg a Vezetői készség egyezzen a képességlistával
+for nev, *_ in utolso['csapatok']['debrecen'] + utolso['csapatok']['u19']:
+    d = scout['jatekosok'][nev]
+    for k in ('Eltökéltség', 'Vezetői készség'):
+        assert d['rejtett'][rej['nevek'].index(k)] == max(1, (d['kep'][k][-1] + 2) // 5), f'{nev}: eltérő {k}'
 print('Rendben.')

@@ -26,11 +26,12 @@ Amit ír:
   új érték, …]`), rejtett tulajdonságok, érték és heti fizetés euróban, szerződés, kölcsön, idei tétmeccsek
   (`[meccs, perc, gól, gólpassz, átlag]`). A havi előzményt a játék csak a saját csapat játékosairól tárolja.
 - `data/szemelyisegek.json` – mérésenként új elem. A mentésben a felirat nincs benne, a szkript a rejtett számokból számolja;
-  a szabályokat a 2030.09.01-én a játékból leolvasott feliratokhoz igazítottuk.
+  a `"forras": "játék"` jelű leolvasás a játékból való. A szabályokat a 2030.09.01-én a játékból leolvasott feliratokhoz igazítottuk.
 
 A Kezdőlap a legutóbbi mérésből és a `scout.json` `klub` részéből (havi zárások, euróban) áll össze; az idény júliustól számít.
 
-- `data/rejtett.json` – mérésenként új elem: a 12 rejtett tulajdonság értéke a `nevek` sorrendjében.
+- `data/rejtett.json` – mérésenként új elem: a 13 rejtett tulajdonság, az Eltökéltség és a Vezetői készség a `nevek` sorrendjében.
+  A szkript frissítéskor kiírja a Debrecen és az U19 összes változását, és megáll, ha a Scout olyan személyiségértéket ad, amit nem követünk.
 
 A harang három dolgot jelez: ha valakinek más lett a személyisége, ha egy rejtett tulajdonsága változott, és ha valaki
 kiugróan fejlődött (fél év alatt legalább 10 CA, legalább 110-es PA mellett). Az értesítés balra húzva törölhető; a törlést
