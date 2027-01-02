@@ -326,7 +326,7 @@
   function personaCard(name) {
     const l = persona.get(name);
     if (!l) return persona.size && hist.get(name).some((q) => q.team !== 'talents') && info(name).rejtett ? '<div class="card persona"><div class="shead"><h3>Személyiség</h3></div><p class="pv">Nem egyértelmű</p><p class="hint">A rejtett értékekből nem lehet biztosan megállapítani.</p></div>' : '';
-    const now = l[l.length - 1]; const ch = swaps(name); const read = l.some((q) => q.read);
+    const now = l[l.length - 1]; const ch = swaps(name); const read = l.some((q) => q.read && q.v === now.v);
     return '<div class="card persona"><div class="shead"><h3>Személyiség</h3><span>állapot: ' + day(now.date) + '</span></div><p class="pv">' + esc(now.v) + '</p>'
       + (ch.length ? '<ul aria-label="Személyiségváltozások">' + ch.map((s) => '<li>' + swapText(s) + '<span class="when">' + day(s.prev) + ' és ' + day(s.date) + ' között változott</span></li>').join('') + '</ul>' : '') + (read ? '' : '<p class="hint">A rejtett értékekből számolva, a játékban nem ellenőrzött.</p>') + '</div>';
   }
