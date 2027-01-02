@@ -1,7 +1,7 @@
 """Új mérés az FM27 Scout adatbázisából: python forras/scout.py [adatbázis]
 
 A Scout a legutóbb elmentett állást olvassa be. Ez a szkript az adatbázist csak olvassa, és a data/ mappába ír:
-meresek.json és szemelyisegek.json új elemet kap (azonos dátumnál lecseréli), a scout.json mindig a legfrissebb állás.
+meresek.json, szemelyisegek.json és rejtett.json új elemet kap (azonos dátumnál lecseréli), a scout.json mindig a legfrissebb állás.
 """
 import json
 import os
@@ -150,6 +150,10 @@ def main():
     sz = sorted(sz + [{'datum': datum, 'jatekosok': szem}], key=lambda x: x['datum'])
     ir('szemelyisegek.json', '{\n  "leolvasasok": [\n' + ',\n'.join('    {\n      "datum": ' + J(x['datum']) + ',\n      "jatekosok": {\n' + ',\n'.join(
         '        ' + J(n) + ': ' + J(v) for n, v in x['jatekosok'].items()) + '\n      }\n    }' for x in sz) + '\n  ]\n}')
+    rt = (olvas('rejtett.json')['leolvasasok'] if (DATA / 'rejtett.json').exists() else [])
+    rt = sorted([x for x in rt if x['datum'] != datum] + [{'datum': datum, 'jatekosok': {n: d['rejtett'] for n, d in adatok.items()}}], key=lambda x: x['datum'])
+    ir('rejtett.json', '{\n"nevek": ' + J([n for _, n in REJTETT]) + ',\n"leolvasasok": [\n' + ',\n'.join('{"datum": ' + J(x['datum']) + ', "jatekosok": {\n' + ',\n'.join(
+        J(n) + ': ' + json.dumps(v, separators=(',', ':')) for n, v in x['jatekosok'].items()) + '\n}}' for x in rt) + '\n]\n}')
     # pénzügyek: havi zárások, a legutóbbi 13 hónap (hónap, egyenleg, havi eredmény, átigazolási egyenleg: + bevétel, - kiadás)
     penz = c.execute('SELECT * FROM club_finances WHERE save_id = ? AND club_uid = ? ORDER BY month DESC LIMIT 13', (sid, klub)).fetchall()[::-1]
     e = lambda x: round((x or 0) * EURO)
@@ -164,7 +168,7 @@ def main():
         if elozo.get(n, v) != v: print('  SZEMÉLYISÉG VÁLTOZOTT (nézd meg a játékban is):', n, elozo[n], '->', v)
     for n in kezzel: print('  személyiség nem egyértelmű, a játékból kell leolvasni:', n, '| eddig:', elozo.get(n, '-'))
     if len(m) > 1 and m[-1]['datum'] == datum:
-        regi = {r[0]: r for l in m[-2]['csapatok'].values() for r in l}
+        regi = {r[0]: r for x in m[:-1] for l in x['csapatok'].values() for r in l}   # mindenkinél a legutóbbi korábbi sora
         for n, *r in {r[0]: r for l in csapat.values() for r in l}.values():
             if n in regi and (abs(regi[n][1] - r[0]) > 12 or regi[n][2] != r[1]): print('  nagy ugrás vagy más PA (névrokon?):', regi[n], '->', n, r)
 

@@ -30,7 +30,10 @@ Amit ír:
 
 A Kezdőlap a legutóbbi mérésből és a `scout.json` `klub` részéből (havi zárások, euróban) áll össze; az idény júliustól számít.
 
-A harang két dolgot jelez: ha valakinek más lett a személyisége, és ha valaki kiugróan fejlődik (legalább 3 hónapos
-összevetésben havi 1,1 CA vagy több, legalább 110-es PA mellett).
+- `data/rejtett.json` – mérésenként új elem: a 12 rejtett tulajdonság értéke a `nevek` sorrendjében.
+
+A harang három dolgot jelez: ha valakinek más lett a személyisége, ha egy rejtett tulajdonsága változott, és ha valaki
+kiugróan fejlődött (fél év alatt legalább 10 CA, legalább 110-es PA mellett). Az értesítés balra húzva törölhető; a törlést
+a telefon jegyzi meg.
 
 Ellenőrzés feltöltés előtt: `python forras/ellenorzes.py`

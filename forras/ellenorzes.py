@@ -55,4 +55,15 @@ for s in sorted(szem['leolvasasok'], key=lambda s: date.fromisoformat(s['datum']
             print(' ', nev, elozo[nev], '->', v)
         elozo[nev] = v
     print(s['datum'], len(s['jatekosok']), 'személyiség,', valtozott, 'változás')
+rej = json.loads((pathlib.Path(__file__).parent.parent / 'data' / 'rejtett.json').read_text(encoding='utf-8'))
+assert rej['nevek'] == scout['rejtett'] and rej['leolvasasok'][-1]['datum'] == scout['datum'], 'A rejtett.json nem a legutóbbi méréshez tartozik'
+assert rej['leolvasasok'][-1]['jatekosok'] == {n: d['rejtett'] for n, d in scout['jatekosok'].items()}, 'Eltérő rejtett értékek'
+elozo = {}
+for s in rej['leolvasasok']:
+    lep = 0
+    for nev, v in s['jatekosok'].items():
+        assert nev in ismert and len(v) == len(rej['nevek']) and all(1 <= x <= 20 for x in v), f'{nev}: hibás rejtett tulajdonság'
+        lep += sum(a != b for a, b in zip(v, elozo.get(nev, v)))
+        elozo[nev] = v
+    print(s['datum'], len(s['jatekosok']), 'játékos rejtett értékei,', lep, 'változás')
 print('Rendben.')

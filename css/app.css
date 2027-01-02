@@ -281,3 +281,15 @@ button.srow { min-height: 38px; }
 .wage { margin-top: 10px; font-size: 13px; line-height: 1.6; color: var(--fg2); }
 .wage p b { color: var(--fg); }
 .pos { color: var(--accent); } .neg { color: var(--oop); }
+
+/* ---------- értesítés törlése húzással ---------- */
+.nbar { display: flex; align-items: center; justify-content: space-between; margin: 8px 2px 0; font-size: 13px; color: var(--fg2); }
+.nbar button { min-height: 44px; padding: 0 4px; font-weight: 600; color: var(--accent); }
+.nbar + section h3 { margin-top: 4px; }
+.swipe { position: relative; border-radius: 14px; overflow: hidden; }
+.swipe .item { position: relative; touch-action: pan-y; -webkit-user-select: none; user-select: none; transition: transform 0.22s var(--ease); }
+.swipe.moving .item { transition: none; }
+.bin { position: absolute; inset: 1px; display: flex; align-items: center; justify-content: flex-end; padding-right: 18px; border-radius: 14px; background: #c9302a; color: #fff; font-size: 14px; font-weight: 600; visibility: hidden; }
+.swipe.moving .bin, .swipe.gone .bin { visibility: visible; }
+.hid li > span:first-child { min-width: 0; } .hid li > span:last-child { white-space: nowrap; } .hid .d { font-size: 11.5px; }
+@media (max-width: 350px) { .hid { grid-template-columns: 1fr; } .hid li:nth-child(2) { border-top: 1px solid var(--line); } }

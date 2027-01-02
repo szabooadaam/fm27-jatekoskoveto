@@ -23,6 +23,7 @@
   const hist = new Map();     // név -> [{ i, date, team, ca, pa, age, pos, club? }]
   let scout = null;           // a legfrissebb mentés részletes adatai (data/scout.json)
   const persona = new Map();  // név -> [{ date, v }] személyiség-leolvasások időrendben
+  let hiddenLog = null;       // a rejtett tulajdonságok mérésenként (data/rejtett.json)
   let team = 'home';          // az app mindig a Kezdőlapon indul
   let sort = { key: 'ca', dir: -1 };
   try { const s = JSON.parse(store.get('sort')); if (s && COLS.some((c) => c[0] === s.key) && Math.abs(s.dir) === 1) sort = s; } catch (e) { /* alapértelmezett */ }
@@ -95,7 +96,7 @@
     html += card('A keret', day(now.datum), cells([['Játékos', own.length], ['Átlag CA', dec(avg(own, 'ca'))], ['Átlag PA', dec(avg(own, 'pa'))], ['Átlagkor', dec(avg(own, 'age'))]].concat(worth ? [['Érték', euro(worth)]] : [])));
 
     const up = risers().filter((x) => x.t !== 'talents').slice(0, 4);
-    if (up.length) html += card('Kiugróan fejlődnek', 'CA', '<ul>' + up.map((x) => row(x.name, about(x.now) + ' · ' + ym(x.from.date) + ' óta', x.now.ca + ' ' + change(x.d))).join('') + '</ul>');
+    if (up.length) html += card('Kiugróan fejlődtek', 'fél év alatt · CA', '<ul>' + up.map((x) => row(x.name, about(x.now) + ' · ' + ym(x.from.date) + ' óta', x.now.ca + ' ' + change(x.d))).join('') + '</ul>');
 
     // az idény legjobbjai: csak a Debrecen tétmeccsei, a kölcsönadottak nélkül
     const st = club.filter((r) => info(r.name).stat && !loan(r.name)).map((r) => ({ r, s: info(r.name).stat }));
@@ -300,9 +301,21 @@
     return '<div class="card facts">' + cells(a) + (p.kolcson ? '<p class="hint">Kölcsönben: <b>' + esc(p.kolcson[0]) + '</b>' + (p.kolcson[1] ? ', ' + day(p.kolcson[1]) + '-ig' : '') + '</p>' : '')
       + '<h3>Idei idény</h3>' + (b ? cells(b) : '<p class="hint">Tétmeccsen még nem játszott.</p>') + '</div>';
   }
+  // a rejtett értékek változásai mérésről mérésre, a legfrissebb elöl
+  function shifts(name) {
+    if (!hiddenLog) return [];
+    const l = hiddenLog.leolvasasok.filter((x) => x.jatekosok[name]);
+    return l.map((x, i) => {
+      if (!i) return null; const a = l[i - 1].jatekosok[name];
+      const list = hiddenLog.nevek.map((k, j) => ({ k, from: a[j], to: x.jatekosok[name][j] })).filter((q) => q.from !== q.to);
+      return list.length ? { name, date: x.datum, prev: l[i - 1].datum, list } : null;
+    }).filter(Boolean).reverse();
+  }
   function hiddenCard(name) {
     const p = info(name); if (!p.rejtett) return '';
-    return '<div class="card"><div class="shead"><h3>Rejtett tulajdonságok</h3><span>1–20</span></div><ul class="hid">' + scout.rejtett.map((k, i) => '<li><span>' + k + '</span><b>' + p.rejtett[i] + '</b></li>').join('') + '</ul><p class="hint">A sérülékenységnél és a durvaságnál az alacsony a jó.</p></div>';
+    const l = shifts(name); const since = l.length ? l[l.length - 1].prev : null;
+    const sum = (k) => l.reduce((a, x) => a + x.list.filter((q) => q.k === k).reduce((b, q) => b + q.to - q.from, 0), 0);
+    return '<div class="card grow"><div class="shead"><h3>Rejtett tulajdonságok</h3><span>' + (since ? 'változás ' + ym(since) + ' óta' : '1–20') + '</span></div><ul class="hid">' + scout.rejtett.map((k, i) => '<li><span>' + k + '</span><span>' + (sum(k) ? change(sum(k)) + ' ' : '') + '<b>' + p.rejtett[i] + '</b></span></li>').join('') + '</ul><p class="hint">A sérülékenységnél és a durvaságnál az alacsony a jó.</p></div>';
   }
 
   // ---------- személyiség ----------
@@ -316,48 +329,106 @@
       + (ch.length ? '<ul aria-label="Személyiségváltozások">' + ch.map((s) => '<li>' + swapText(s) + '<span class="when">' + day(s.prev) + ' és ' + day(s.date) + ' között változott</span></li>').join('') + '</ul>' : '') + '</div>';
   }
 
-  // ---------- harang: személyiségváltozások és kiugró fejlődők ----------
-  // Kiugró: a legfrissebb méréskor legalább 3 hónapos összevetésben havi 1,1 CA vagy több, és a PA legalább 110.
-  const RISE = 1.1; const RISE_PA = 110;
+  // ---------- harang: személyiség, rejtett tulajdonságok, kiugró fejlődők ----------
+  // Kiugró: fél év alatt (a hozzá legközelebbi, 150–215 napos méréshez képest) legalább 10 CA, legalább 110-es PA mellett.
+  const RISE = 10; const RISE_PA = 110;
   function risers() {
-    const seenNames = new Set(); const out = [];
+    const names = new Set(); const out = [];
     Object.keys(TEAMS).forEach((t) => rows(t).forEach((r) => {
-      if (seenNames.has(r.name) || r.i !== M.length - 1) return; seenNames.add(r.name);
-      const base = hist.get(r.name).filter((q) => time(r.date) - time(q.date) >= 90 * DAY).pop(); if (!base) return;
+      if (names.has(r.name) || r.i !== M.length - 1) return; names.add(r.name);
+      const age = (q) => (time(r.date) - time(q.date)) / DAY;
+      const base = hist.get(r.name).filter((q) => age(q) >= 150 && age(q) <= 215).sort((a, b) => Math.abs(age(a) - 183) - Math.abs(age(b) - 183))[0]; if (!base) return;
       const d = r.ca - base.ca;
-      if (r.pa >= RISE_PA && d / ((time(r.date) - time(base.date)) / DAY / 30.44) >= RISE) out.push({ name: r.name, date: r.date, from: base, now: r, d, t });
+      if (r.pa >= RISE_PA && d >= RISE) out.push({ name: r.name, date: r.date, from: base, now: r, d, t });
     }));
     return out.sort((a, b) => b.d - a.d || b.now.pa - a.now.pa);
   }
   const news = $('#news');
-  const key = (s) => s.date + '|' + s.name + '|' + (s.to || 'CA+' + s.d);
-  const allSwaps = () => Array.from(persona.keys()).flatMap(swaps).sort((a, b) => time(b.date) - time(a.date) || a.name.localeCompare(b.name, 'hu'));
-  function seen() { try { const l = JSON.parse(store.get('latott')); return new Set(Array.isArray(l) ? l : []); } catch (e) { return new Set(); } }
+  // ugyanaz a fejlődő csak akkor számít újnak, ha a CA-ja azóta tovább nőtt
+  const key = (s) => (s.now ? s.name + '|CA' + s.now.ca : s.date + '|' + s.name + '|' + (s.list ? 'rejtett' : s.to));
+  const byDate = (a, b) => time(b.date) - time(a.date) || a.name.localeCompare(b.name, 'hu');
+  const keys = (k) => { try { const l = JSON.parse(store.get(k)); return new Set(Array.isArray(l) ? l : []); } catch (e) { return new Set(); } };
+  function alerts() {
+    const gone = keys('torolt'); const live = (l) => l.filter((x) => !gone.has(key(x)));
+    return {
+      swaps: live(Array.from(persona.keys()).flatMap(swaps).sort(byDate)),
+      up: live(M.length ? risers() : []),
+      shifts: live(hiddenLog ? Array.from(new Set(hiddenLog.leolvasasok.flatMap((x) => Object.keys(x.jatekosok)))).flatMap(shifts).sort(byDate) : []),
+    };
+  }
+  const flat = (a) => a.swaps.concat(a.up, a.shifts);
   function badge() {
-    const s = seen(); const n = allSwaps().concat(M.length ? risers() : []).filter((x) => !s.has(key(x))).length;
+    const s = keys('latott'); const n = flat(alerts()).filter((x) => !s.has(key(x))).length;
     $('#badge').hidden = !n; $('#badge').textContent = n > 99 ? '99+' : n;
     $('#bell').setAttribute('aria-label', 'Értesítések' + (n ? ', ' + n + ' új' : ''));
   }
   const homeTeam = (name) => (M.length ? [team].concat(Object.keys(TEAMS)).find((t) => rows(t).some((r) => r.name === name)) : undefined);
-  function openNews() {
-    const l = allSwaps(); const up = M.length ? risers() : []; const s = seen(); const dates = Array.from(new Set(l.map((x) => x.date)));
+  const where = (name) => { const h = hist.get(name); return h ? esc(teamName(h[h.length - 1])) : ''; };
+  function drawNews(fresh) {
+    const a = alerts();
     const item = (x, body) => {
-      const inner = '<strong>' + esc(x.name) + '</strong>' + (s.has(key(x)) ? '' : '<span class="new">új</span>') + body;
-      return '<li>' + (homeTeam(x.name) ? '<button type="button" class="item" data-open="' + esc(x.name) + '">' + inner + '</button>' : '<div class="item">' + inner + '</div>') + '</li>';
+      const inner = '<strong>' + esc(x.name) + '</strong>' + (fresh.has(key(x)) ? '<span class="new">új</span>' : '') + body;
+      return '<li class="swipe" data-key="' + esc(key(x)) + '"><span class="bin" aria-hidden="true">Törlés</span>' + (homeTeam(x.name) ? '<button type="button" class="item" data-open="' + esc(x.name) + '">' + inner + '</button>' : '<div class="item" tabindex="0">' + inner + '</div>') + '</li>';
     };
     const rise = (x) => {
       const best = leaps(x.name, x.from.date, 3);
       return '<span class="swap"><span class="d up">▲ ' + x.d + ' CA</span> <span class="was">' + x.from.ca + ' →</span> <b>' + x.now.ca + '</b> · PA ' + x.now.pa + '</span><span class="when">' + x.now.age + ' éves · ' + esc(teamName(x.now)) + ' · ' + ym(x.from.date) + ' óta</span>' + (best.length ? '<span class="when">' + best.map((q) => q.k + ' +' + q.d).join(', ') + '</span>' : '');
     };
+    const shift = (x) => x.list.map((q) => '<span class="swap">' + q.k + ' <span class="was">' + q.from + ' →</span> <b>' + q.to + '</b> ' + change(q.to - q.from) + '</span>').join('') + '<span class="when">' + where(x.name) + '</span>';
+    const dated = (l, body) => Array.from(new Set(l.map((x) => x.date))).map((d) => '<p class="ndate">' + day(d) + '</p><ul>' + l.filter((x) => x.date === d).map((x) => item(x, body(x))).join('') + '</ul>').join('');
+    const part = (title, l, html, none) => '<section><h3>' + title + '</h3>' + (l.length ? html : '<p class="none">' + none + '</p>') + '</section>';
+    const some = flat(a).length;
     news.innerHTML = '<div class="dhead"><h2 id="ntitle">Értesítések</h2><button type="button" class="close" aria-label="Bezárás"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>'
-      + '<h3>Személyiségváltozások</h3>' + (l.length ? dates.map((d) => '<p class="ndate">' + day(d) + '</p><ul>' + l.filter((x) => x.date === d).map((x) => item(x, swapText(x))).join('') + '</ul>').join('') : '<p class="none">Még senkié nem változott.</p>')
-      + '<h3>Kiugróan fejlődnek</h3>' + (up.length ? '<ul>' + up.map((x) => item(x, rise(x))).join('') + '</ul>' : '<p class="none">Most nincs kiugró fejlődő.</p>')
-      + '<p class="hint">Ide az kerül, akinek a CA-ja havi átlagban legalább ' + dec(RISE) + ' ponttal nőtt, és a PA-ja legalább ' + RISE_PA + '.</p>';
-    news.showModal(); news.scrollTop = 0;
-    store.set('latott', JSON.stringify(l.concat(up).map(key))); badge();
+      + (some ? '<div class="nbar"><span>Törlés: húzd balra</span><button type="button" id="clear">Összes törlése</button></div>' : '')
+      + part('Személyiségváltozások', a.swaps, dated(a.swaps, swapText), 'Nincs új változás.')
+      + part('Kiugróan fejlődtek', a.up, '<ul>' + a.up.map((x) => item(x, rise(x))).join('') + '</ul>', 'Nincs kiugró fejlődő.')
+      + part('Rejtett tulajdonságok', a.shifts, dated(a.shifts, shift), 'Nincs új változás.')
+      + '<p class="hint">Kiugró fejlődő: fél év alatt legalább ' + RISE + ' CA, legalább ' + RISE_PA + '-es PA mellett.</p>';
+  }
+  let fresh = new Set();      // a megnyitáskor még nem látott értesítések
+  function openNews() {
+    const l = flat(alerts()).map(key); const s = keys('latott');
+    fresh = new Set(l.filter((k) => !s.has(k)));
+    drawNews(fresh); news.showModal(); news.scrollTop = 0;
+    store.set('latott', JSON.stringify(l)); badge();
+  }
+  function dismiss(list) {
+    store.set('torolt', JSON.stringify(Array.from(new Set([...keys('torolt'), ...list]))));
+    const top = news.scrollTop; drawNews(fresh); news.scrollTop = top; badge();
   }
   $('#bell').addEventListener('click', openNews);
+
+  // törlés balra húzással; a függőleges görgetés a böngészőé marad (touch-action: pan-y)
+  let drag = null; let swiped = false;
+  const settle = (li, x) => { li.classList.remove('moving'); li.lastElementChild.style.transform = x ? 'translateX(' + x + 'px)' : ''; };
+  function remove(li) {
+    settle(li, -li.offsetWidth - 20); li.classList.add('gone');
+    setTimeout(() => dismiss([li.dataset.key]), 220);
+  }
+  news.addEventListener('pointerdown', (e) => {
+    swiped = false; const li = e.target.closest('.swipe');
+    drag = li && e.button === 0 && !li.classList.contains('gone') ? { li, id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, on: false } : null;
+  });
+  news.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x;
+    if (!drag.on) {
+      if (Math.abs(e.clientY - drag.y) > 10) { drag = null; return; }
+      if (dx > -8) return;
+      drag.on = true; swiped = true; drag.li.classList.add('moving');
+      try { news.setPointerCapture(e.pointerId); } catch (err) { /* a húzás enélkül is működik */ }
+    }
+    drag.dx = Math.min(0, dx); drag.li.lastElementChild.style.transform = 'translateX(' + drag.dx + 'px)';
+  });
+  const drop = (e) => {
+    if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; if (!d.on) return;
+    if (e.type === 'pointerup' && d.dx < -Math.min(110, d.li.offsetWidth * 0.33)) remove(d.li); else settle(d.li, 0);
+  };
+  news.addEventListener('pointerup', drop); news.addEventListener('pointercancel', drop);
+  news.addEventListener('keydown', (e) => { const li = e.target.closest('.swipe'); if (li && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); remove(li); } });
   news.addEventListener('click', (e) => {
+    if (swiped) { swiped = false; e.preventDefault(); return; }   // a húzás vége nem koppintás
+    if (e.target.closest('#clear')) { dismiss(flat(alerts()).map(key)); return; }
     const b = e.target.closest('[data-open]');
     if (b || e.target === news || e.target.closest('.close')) news.close();
     if (b) open(b.dataset.open, homeTeam(b.dataset.open));
@@ -380,11 +451,11 @@
     const tile = (k, label, d) => '<div class="card tile"><div class="k"><span class="key s-' + k + '"></span>' + label + '</div><div class="v">' + r[k] + '</div>' + (r.isNew ? '' : change(d)) + '</div>';
     const table = h.map((q, i) => { const p = h[i - 1]; return '<tr><td>' + day(q.date) + '</td><td>' + esc(teamName(q)) + '</td><td>' + q.age + '</td><td>' + q.ca + (p ? change(q.ca - p.ca) : '') + '</td><td>' + q.pa + (p ? change(q.pa - p.pa) : '') + '</td></tr>'; }).reverse().join('');
     sheet.innerHTML = '<div class="dhead"><div><h2 id="pname">' + esc(name) + '</h2><div class="meta"><span class="gpos">' + esc(r.pos) + '</span>' + r.age + ' éves · ' + esc(teamName(r)) + '</div></div><button type="button" class="close" aria-label="Bezárás"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>'
-      + '<div class="tiles">' + tile('ca', 'CA · jelenlegi', r.delta) + tile('pa', 'PA · lehetséges', r.dpa) + '</div>' + summary(r) + personaCard(name) + infoCards(name, r.pos === 'GK')
+      + '<div class="tiles">' + tile('ca', 'CA · jelenlegi', r.delta) + tile('pa', 'PA · lehetséges', r.dpa) + '</div>' + summary(r) + personaCard(name) + infoCards(name, r.pos === 'GK') + hiddenCard(name)
       + (p ? p.html : '')
       + '<div class="card grow"><h3>Fejlődés</h3><div class="chart" id="growth">' + c.svg + '<div class="tip" hidden></div></div>'
       + (multi ? '' : '<p class="hint">Eddig egy mérés van. A következő után itt vonal mutatja a változást.</p>') + '</div>'
-      + (k ? k.card + k.html : '') + hiddenCard(name)
+      + (k ? k.card + k.html : '')
       + '<details class="card hist"><summary>Mérések (' + h.length + ')</summary><table><thead><tr><th scope="col">Dátum</th><th scope="col">Csapat</th><th scope="col">Kor</th><th scope="col">CA</th><th scope="col">PA</th></tr></thead><tbody>' + table + '</tbody></table></details>';
     sheet.showModal(); sheet.scrollTop = 0;
     bindChart($('#growth'), h, c); if (p) bindChart($('#pace'), p.h, p); if (k && k.line) bindChart($('#months'), k.line.h, k.line);
@@ -434,6 +505,8 @@
 
   // a részletes adatok hiánya nem akadályozza a többi megjelenését
   fetch('data/scout.json').then((r) => (r.ok ? r.json() : null)).then((d) => { scout = d; if (M.length) render(); }).catch(() => { /* nincs részletes adat */ });
+
+  fetch('data/rejtett.json').then((r) => (r.ok ? r.json() : null)).then((d) => { hiddenLog = d; badge(); }).catch(() => { /* nincs előzmény */ });
 
   fetch('data/szemelyisegek.json').then((r) => (r.ok ? r.json() : { leolvasasok: [] })).then((d) => {
     d.leolvasasok.slice().sort((a, b) => time(a.datum) - time(b.datum)).forEach((s) => Object.entries(s.jatekosok).forEach(([name, v]) => {
