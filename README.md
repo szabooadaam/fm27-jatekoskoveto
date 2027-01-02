@@ -33,8 +33,8 @@ A Kezdőlap a legutóbbi mérésből és a `scout.json` `klub` részéből (havi
 - `data/rejtett.json` – mérésenként új elem: a 13 rejtett tulajdonság, az Eltökéltség és a Vezetői készség a `nevek` sorrendjében.
   A szkript frissítéskor kiírja a Debrecen és az U19 összes változását, és megáll, ha a Scout olyan személyiségértéket ad, amit nem követünk.
 
-A harang három dolgot jelez: ha valakinek más lett a személyisége, ha egy rejtett tulajdonsága változott, és ha valaki
-kiugróan fejlődött (fél év alatt legalább 10 CA, legalább 110-es PA mellett). Az értesítés balra húzva törölhető; a törlést
-a telefon jegyzi meg.
+A harang csak a két utolsó mérés közötti változást jelzi, a mértékével együtt: személyiség, rejtett és személyiségértékek, és friss
+CA-fejlődés (legalább 110-es PA mellett, ha az üteme eléri a fél évre vetített 10 CA-t, de legalább 2 CA, vagy ha a játékos fél éve kiugró).
+Az értesítés balra húzva törölhető. A törlést és a csillaggal jelölt kedvenceket a telefon jegyzi meg.
 
 Ellenőrzés feltöltés előtt: `python forras/ellenorzes.py`

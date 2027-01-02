@@ -258,10 +258,6 @@ button.srow { min-height: 38px; }
 .cells dd { margin: 2px 0 0; font-size: 15px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .facts h3 + .cells { margin-top: 8px; }
 .hint b { color: var(--fg); font-weight: 600; }
-.hid { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; }
-.hid li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; }
-.hid li:nth-child(-n+2) { border-top: 0; }
-.hid b { font-weight: 700; font-variant-numeric: tabular-nums; }
 .hist summary { font-size: 14px; font-weight: 600; min-height: 28px; line-height: 28px; cursor: pointer; }
 .hist[open] summary { margin-bottom: 8px; }
 .ndate, .none { margin: 6px 2px 0; font-size: 13.5px; color: var(--fg2); }
@@ -291,5 +287,19 @@ button.srow { min-height: 38px; }
 .swipe.moving .item { transition: none; }
 .bin { position: absolute; inset: 1px; display: flex; align-items: center; justify-content: flex-end; padding-right: 18px; border-radius: 14px; background: #c9302a; color: #fff; font-size: 14px; font-weight: 600; visibility: hidden; }
 .swipe.moving .bin, .swipe.gone .bin { visibility: visible; }
-.hid li > span:first-child { min-width: 0; } .hid li > span:last-child { white-space: nowrap; } .hid .d { font-size: 11.5px; }
-@media (max-width: 350px) { .hid { grid-template-columns: 1fr; } .hid li:nth-child(2) { border-top: 1px solid var(--line); } }
+.swipe .item .fav { vertical-align: -2px; }
+.hid .steps .d { font-size: 12px; }
+
+/* ---------- kedvencek ---------- */
+.acts { flex: none; display: flex; gap: 8px; }
+.fav { display: inline-block; margin-left: 5px; vertical-align: -1px; }
+.fav svg { width: 14px; height: 14px; fill: var(--ip); }
+.star { flex: none; width: 44px; height: 44px; display: grid; place-items: center; }
+.star svg { width: 25px; height: 25px; fill: none; stroke: var(--fg2); stroke-width: 1.7; stroke-linejoin: round; }
+.star[aria-pressed="true"] svg { fill: var(--ip); stroke: var(--ip); }
+.dhead .star { margin: -6px 0 0 auto; }
+.dhead .star + .close { margin-left: -4px; }
+.frow { display: flex; align-items: center; gap: 4px; }
+.frow .hrow { flex: 1; min-width: 0; }
+.frow .star { margin-right: -10px; }
+#favs .card { margin-top: 14px; }
